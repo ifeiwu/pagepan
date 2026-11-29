@@ -45,6 +45,7 @@ class Query
             $ds->inner('', '#table>tbody');
             $ds->inner('', '.pagination');
             $ds->signals(['nodata' => true])->close();
+            return;
         }
 
         $html = view2()->render('datasets/items', ['items' => $items]);
