@@ -14,76 +14,107 @@ class Upload
         $this->root = public_path('/files');
     }
 
-    // 检查重复文件
-    public function check(Request $request)
+    public function dialog(Request $request): void
     {
-        $data = json_decode($request->rawBody(), true) ?: [];
-        $paths = $data['paths'] ?? [];
+        // 初始化 Datastar 响应
+        $ds = datastar();
+
+        // 渲染编辑弹窗
+        $html = view2()->render('files/upload-dialog', [
+        ]);
+
+        // 更新页面内容并显示弹窗
+        $ds->element($html);
+        $ds->script('sp.dialog(document.querySelector("#upload-dialog")).show()');
+
+        $ds->close();
+    }
+
+    // 检查重复文件
+    public function check(Request $request): Response
+    {
+        $data = json_decode($request->rawBody(), true);
+
+        if (!is_array($data) || !is_array($data['files'] ?? null)) {
+            return json(['success' => false, 'message' => '无效请求']);
+        }
 
         $duplicates = [];
 
-        foreach ($paths as $path) {
-            $path = $this->safePath($path);
+        foreach ($data['files'] as $item) {
+            $path = $item['path'] ?? '';
 
-            if (is_file($this->root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path))) {
-                $duplicates[] = $path;
+            if (!is_string($path) || !$this->validPath($path)) {
+                return json(['success' => false, 'message' => '文件路径不合法：' . (string) $path]);
+            }
+
+            $target = $this->targetPath($path);
+
+            if (is_file($target)) {
+                $duplicates[] = [
+                    'path' => $path,
+                    'existing_size' => filesize($target),
+                    'incoming_size' => (int) ($item['size'] ?? 0)
+                ];
             }
         }
 
         return json([
+            'success' => true,
             'duplicates' => $duplicates
         ]);
     }
 
     // 上传单个文件
-    public function index(Request $request)
+    public function file(Request $request): Response
     {
         $file = $request->file('file');
-        $path = $this->safePath($request->post('path'));
+        $path = $request->post('path', '');
         $overwrite = $request->post('overwrite') === '1';
 
-        if (!$file || !$file->isValid()) {
-            return json(['message' => '无效文件'], 400);
+        if (!$file || !$this->validPath($path)) {
+            return json(['success' => false, 'message' => '文件或路径无效']);
         }
 
-        $target = $this->root . DIRECTORY_SEPARATOR
-            . str_replace('/', DIRECTORY_SEPARATOR, $path);
+        $target = $this->targetPath($path);
 
-        // 不允许覆盖已有文件
-        if (is_file($target) && !$overwrite) {
-            return json(['message' => '文件已经存在'], 409);
+        // 已存在的文件不允许覆盖
+        if (file_exists($target) && !$overwrite) {
+            return json(['success' => false, 'message' => '文件已经存在']);
         }
 
         // 创建目录
         $directory = dirname($target);
 
-        if (!is_dir($directory)) {
-            mkdir($directory, 0755, true);
+        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+            return json(['success' => false, 'message' => '创建目录失败']);
         }
 
         // 保存文件
-        $file->move($target);
+        try {
+            $file->move($target);
+        } catch (\Throwable $e) {
+            return json(['success' => false, 'message' => '文件保存失败']);
+        }
 
-        return json([
-            'success' => true,
-            'path' => $path
-        ]);
+        return json(['success' => true]);
     }
 
-    // 校验文件相对路径
-    protected function safePath(string $path): string
+    // 检查文件相对路径是否合法
+    private function validPath(string $path): bool
     {
         $path = str_replace('\\', '/', $path);
 
-        if (
-            $path === '' ||
-            str_starts_with($path, '/') ||
-            preg_match('/[\x00-\x1f:]/', $path) ||
-            preg_match('#(^|/)\.\.?(/|$)#', $path)
-        ) {
-            throw new \InvalidArgumentException('无效文件路径');
-        }
+        return $path !== ''
+            && !str_contains($path, "\0")
+            && !str_starts_with($path, '/')
+            && !preg_match('/^[a-zA-Z]:/', $path)
+            && !preg_match('#(^|/)(\.|\.\.)(/|$)#', $path);
+    }
 
-        return $path;
+    // 获取安全的目标路径
+    private function targetPath(string $path): string
+    {
+        return $this->root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path);
     }
 }

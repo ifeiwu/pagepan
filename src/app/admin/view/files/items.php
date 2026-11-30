@@ -19,7 +19,7 @@ foreach ($items as $item):
 
     switch ($ext) {
         case '':
-            $link = '<a href="#" data-on:click="@get(``)" class="flex items-center gap-2"><svg viewBox="0 0 48 48" width="48" height="48"><path fill="#FFA000" d="M38 12H22l-4-4H8c-2.2 0-4 1.8-4 4v24c0 2.2 1.8 4 4 4h31c1.7 0 3-1.3 3-3V16c0-2.2-1.8-4-4-4z"/><path fill="#FFCA28" d="M42.2 18H15.3c-1.9 0-3.6 1.4-3.9 3.3L8 40h31.7c1.9 0 3.6-1.4 3.9-3.3l2.5-14c.5-2.4-1.4-4.7-3.9-4.7z"/></svg><span>' . $name . '</span></a>';
+            $link = '<a href="#" data-on:click="$curdir=`'.$file_url.'`" class="flex items-center gap-2"><svg viewBox="0 0 48 48" width="48" height="48"><path fill="#FFA000" d="M38 12H22l-4-4H8c-2.2 0-4 1.8-4 4v24c0 2.2 1.8 4 4 4h31c1.7 0 3-1.3 3-3V16c0-2.2-1.8-4-4-4z"/><path fill="#FFCA28" d="M42.2 18H15.3c-1.9 0-3.6 1.4-3.9 3.3L8 40h31.7c1.9 0 3.6-1.4 3.9-3.3l2.5-14c.5-2.4-1.4-4.7-3.9-4.7z"/></svg><span>' . $name . '</span></a>';
             break;
         case 'pdf':
             $text = '<svg viewBox="0 0 48 48" width="48" height="48"><path fill="#FF5722" d="M40 45H8V3h22l10 10z"/><path fill="#FBE9E7" d="M38.5 14H29V4.5z"/><path fill="#FFEBEE" d="M15.81 29.5V33H13.8v-9.953h3.391c.984 0 1.77.306 2.355.916s.878 1.403.878 2.379-.29 1.745-.868 2.311-1.381.847-2.407.847H15.81zm0-1.675h1.381c.383 0 .679-.125.889-.376s.314-.615.314-1.094c0-.497-.107-.892-.321-1.187a1.032 1.032 0 00-.861-.447H15.81v3.104zM21.764 33v-9.953h2.632c1.162 0 2.089.369 2.778 1.107.691.738 1.043 1.75 1.057 3.035v1.613c0 1.308-.346 2.335-1.035 3.079-.692.747-1.643 1.119-2.855 1.119h-2.577zm2.009-8.278v6.61h.602c.67 0 1.142-.177 1.415-.53.273-.353.417-.962.431-1.828v-1.729c0-.93-.13-1.578-.39-1.944-.26-.367-.702-.56-1.326-.578h-.732zm11.034 4.217h-3.124V33h-2.01v-9.953h5.51v1.675h-3.5v2.55h3.124v1.667z"/></svg><span class="title">' . $name . '</span>';
@@ -54,8 +54,8 @@ foreach ($items as $item):
             break;
     }
 
-    if ( $type != 'dir' ) {
-        if ( $get_mode == 'choose' ) {
+    if ($type != 'dir') {
+        if ($get_mode == 'choose') {
             $link .= '<div class="choose-file" uk-tooltip="点击选择文件" data-filename="' . $file_url2 . '">' . $text . '</div>';
         } else {
             $link .= $text;
@@ -68,23 +68,23 @@ foreach ($items as $item):
                    data-bind:ids>
         </td>
         <td class="table-cell">
-            <div title="<?=$file_url?>" class=""><?=$link?></div>
+            <div title="<?= $file_url ?>" class=""><?= $link ?></div>
         </td>
         <td class="table-cell text-[13px]">
-            <?=isset($item['height']) ? $item['width'] . ' x ' . $item['height'] : ''?>
+            <?= isset($item['height']) ? $item['width'] . ' x ' . $item['height'] : '' ?>
         </td>
         <td class="table-cell">
-            <?=$type != 'dir' ? $size : ''?>
+            <?= $type != 'dir' ? $size : '' ?>
         </td>
         <td class="table-cell">
-            <?=$item['ext']?>
+            <?= $item['ext'] ?>
         </td>
         <td class="table-cell">
-            <?=date('Y-m-d H:i', $mtime)?>
+            <?= date('Y-m-d H:i', $mtime) ?>
         </td>
         <td class="table-cell text-right">
             <button class="btn btn-ghost btn-icon hover:text-red-600" data-title="删除"
-                    data-on:click="confirm('确定要删除【<?=$name?>】吗?') && @get('/admin/datasets/items/delete?id=')">
+                    data-on:click="confirm('确定要删除【<?= $name ?>】吗?') && @get('/admin/datasets/items/delete?id=')">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash preview-icon">
                     <path d="M10 11v6"/>
                     <path d="M14 11v6"/>
