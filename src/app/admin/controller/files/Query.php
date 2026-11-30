@@ -3,9 +3,8 @@
 namespace app\admin\controller\files;
 
 use support\Request;
-use support\Response;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Finder\Finder as Finder;
+use Symfony\Component\Finder\Finder;
 
 class Query
 {
@@ -17,112 +16,190 @@ class Query
         $signals = $ds->getSignals();
 
         $type = $signals['type'] ?? '';
-        $curdir = $signals['curdir'] ?? '';
-        $query = $signals['query'] ?? '';
-        $file_types = [
-            'image' => '(.*)\.(png|apng|jpg|jpe|jpeg|gif|bmp|webp|avif|ico|svg|tiff|tif)$',
-            'media' => '(.*)\.(mp3|mp4|ogg|webm|swf|wav)$',
-            'json' => '(.*)\.(json)$',
-        ];
+        $curdir = trim(str_replace('\\', '/', $signals['curdir'] ?? ''), '/');
+        $query = trim($signals['query'] ?? '');
 
-        $filesystem = new Filesystem();
-        $finder_file = new Finder();
-        $finder_dir = new Finder();
-
+        $basePath = public_path($this->basePath);
         $path = public_path("$this->basePath/$curdir");
 
-        if (!$query) {
-            $finder_file->in($path)->depth('== 0')->files();
-            if ($type) {
-                $finder_file->name('/' . $file_types[$type] . '/i');
-            }
-            $finder_dir->in($path)->depth('== 0')->directories();
-        } else {
-            $finder_file->in($path)->files();
-            if ($type) {
-                $finder_file->name('/' . $query . $file_types[$type] . '/i');
-            } else {
-                $finder_file->name('*' . $query . '*');
-            }
-            $finder_dir->in($path)->directories()->name('*' . $query . '*');
+        // 防止通过 ../ 访问文件管理目录以外的路径
+        $realBasePath = realpath($basePath);
+        $realPath = realpath($path);
+
+        if (!$realBasePath || !$realPath || !str_starts_with($realPath . DIRECTORY_SEPARATOR, $realBasePath . DIRECTORY_SEPARATOR)) {
+            $ds->inner('', '#table>tbody');
+            $ds->signals(['nodata' => true])->close();
+            return;
         }
 
-        $finder_file->sortByChangedTime()->reverseSorting();
-        $finder_dir->sortByChangedTime()->reverseSorting();
-        $files = $this->_getFiles($finder_file, $filesystem);
-        $dirs = $this->_getDirs($finder_dir, $filesystem);
+        $extensions = match ($type) {
+            'image' => ['png', 'apng', 'jpg', 'jpe', 'jpeg', 'gif', 'bmp', 'webp', 'avif', 'ico', 'svg', 'tiff', 'tif'],
+            'media' => ['mp3', 'mp4', 'ogg', 'webm', 'swf', 'wav'],
+            'json' => ['json'],
+            default => [],
+        };
 
-        $items = array_merge($dirs, $files);
+        $finderFile = new Finder();
+        $finderDir = new Finder();
 
-        if (count($items) === 0) {
+        $finderFile->in($realPath)->files();
+        $finderDir->in($realPath)->directories();
+
+        if ($query) {
+            $finderFile->name('*' . $query . '*');
+            $finderDir->name('*' . $query . '*');
+        } else {
+            $finderFile->depth('== 0');
+            $finderDir->depth('== 0');
+        }
+
+        if ($extensions) {
+            $finderFile->name('/\.(' . implode('|', $extensions) . ')$/i');
+        }
+
+        $finderFile->sortByChangedTime()->reverseSorting();
+        $finderDir->sortByChangedTime()->reverseSorting();
+
+        $filesystem = new Filesystem();
+
+        $items = array_merge(
+            $this->getDirs($finderDir, $filesystem),
+            $this->getFiles($finderFile, $filesystem)
+        );
+
+        $html = view2()->render('files/breadcrumb', [
+            'items' => $this->getBreadcrumb($curdir)
+        ]);
+
+        $ds->element($html);
+
+        if (!$items) {
             $ds->inner('', '#table>tbody');
             $ds->signals(['nodata' => true])->close();
             return;
         }
 
         $html = view2()->render('files/items', ['items' => $items]);
-        $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
 
+        $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
         $ds->signals(['nodata' => false])->close();
     }
 
-    // 返回所有目录
-
-    private function _getFiles($finder, $filesystem): array
+    /**
+     * 查询最近上传的文件
+     */
+    public function recent(Request $request): void
     {
-        if (!$finder->hasResults()) {
-            return [];
-        }
+        $ds = datastar();
 
-        $i = 0;
+        $finder = Finder::create()
+            ->in(public_path($this->basePath))
+            ->files()
+            ->date('since 7 days ago')
+            ->sortByChangedTime()
+            ->reverseSorting();
+
+        $items = $this->getFiles($finder, new Filesystem(), 100);
+
+        $html = $items
+            ? view2()->render('files/items', ['items' => $items])
+            : '';
+
+        $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
+        $ds->element(view2()->render('files/breadcrumb', [
+            'items' => [['name' => '最近上传', 'path' => '']]
+        ]));
+        $ds->signals(['nodata' => !$items])->close();
+    }
+
+    /**
+     * 返回文件列表
+     */
+    private function getFiles(Finder $finder, Filesystem $filesystem, int $limit = 0): array
+    {
         $files = [];
+
         foreach ($finder as $file) {
-            $real_path = $file->getRealPath();
-            $name = $file->getFilename();
-            $path = $filesystem->makePathRelative($file->getPath(), public_path($this->basePath));
-            $mime = mime_content_type($real_path);
-            $ext = strtolower($file->getExtension());
-
-            $files[$i]['path'] = $path != './' ? $path : '';
-            $files[$i]['name'] = $name;
-            $files[$i]['ext'] = $ext;
-            $files[$i]['size'] = $file->getSize();
-            $files[$i]['type'] = $file->getType();
-            $files[$i]['mime'] = $mime;
-            $files[$i]['mtime'] = $file->getMTime();
-
-            if (str_contains($mime, 'image/')) {
-                $imagesize = getimagesize($real_path);
-                $files[$i]['width'] = $imagesize[0] ?: 0;
-                $files[$i]['height'] = $imagesize[1] ?: 0;
+            if ($limit > 0 && count($files) >= $limit) {
+                break;
             }
-            $i++;
+
+            $realPath = $file->getRealPath();
+            $mime = mime_content_type($realPath) ?: '';
+
+            $item = [
+                'path' => $this->getRelativePath($file->getPath(), $filesystem),
+                'name' => $file->getFilename(),
+                'ext' => strtolower($file->getExtension()),
+                'size' => $file->getSize(),
+                'type' => $file->getType(),
+                'mime' => $mime,
+                'mtime' => $file->getMTime(),
+            ];
+
+            if (str_starts_with($mime, 'image/')) {
+                $size = @getimagesize($realPath);
+                $item['width'] = $size[0] ?? 0;
+                $item['height'] = $size[1] ?? 0;
+            }
+
+            $files[] = $item;
         }
 
         return $files;
     }
 
-// 返回所有文件
-    private function _getDirs($finder, $filesystem): array
+    /**
+     * 返回目录列表
+     */
+    private function getDirs(Finder $finder, Filesystem $filesystem): array
     {
-        if (!$finder->hasResults()) {
-            return [];
-        }
-
-        $i = 0;
         $dirs = [];
-        foreach ($finder as $file) {
-            $path = $filesystem->makePathRelative($file->getPath(), public_path($this->basePath));
-            $dirs[$i]['path'] = $path != './' ? $path : '';
-            $dirs[$i]['name'] = $file->getFilename();
-            $dirs[$i]['ext'] = '';
-            $dirs[$i]['size'] = 0;
-            $dirs[$i]['type'] = $file->getType();
-            $dirs[$i]['minetype'] = '';
-            $dirs[$i]['mtime'] = $file->getMTime();
-            $i++;
+
+        foreach ($finder as $dir) {
+            $dirs[] = [
+                'path' => $this->getRelativePath($dir->getPath(), $filesystem),
+                'name' => $dir->getFilename(),
+                'ext' => '',
+                'size' => 0,
+                'type' => $dir->getType(),
+                'mime' => '',
+                'mtime' => $dir->getMTime(),
+            ];
         }
 
         return $dirs;
+    }
+
+    /**
+     * 获取相对于文件根目录的路径
+     */
+    private function getRelativePath(string $path, Filesystem $filesystem): string
+    {
+        $path = $filesystem->makePathRelative($path, public_path($this->basePath));
+
+        return $path === './' ? '' : rtrim($path, '/');
+    }
+
+    /**
+     * 返回目录 Breadcrumb
+     */
+    private function getBreadcrumb(string $curdir): array
+    {
+        $breadcrumb = [
+            ['name' => '根目录', 'path' => '']
+        ];
+
+        $path = '';
+
+        foreach (array_filter(explode('/', trim($curdir, '/'))) as $name) {
+            $path = $path === '' ? $name : "$path/$name";
+            $breadcrumb[] = [
+                'name' => $name,
+                'path' => $path,
+            ];
+        }
+
+        return $breadcrumb;
     }
 }

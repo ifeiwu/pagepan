@@ -1,4 +1,3 @@
-
 import { uppie } from 'uppie';
 
 // DOM
@@ -278,6 +277,7 @@ function uploadFile(item, overwrite) {
 				setStatus(item, 'success', 100);
 			} else {
 				setStatus(item, 'failed');
+				alert(xhr.statusText);
 			}
 
 			resolve();
@@ -386,6 +386,37 @@ $start.on('click', async function () {
 		render();
 	}
 });
+
+// 重置上传
+function resetUpload() {
+	// 取消所有正在上传的文件
+	for (const item of items.values()) {
+		if (item.xhr) item.xhr.abort();
+	}
+
+	// 清空文件集合和列表
+	items.clear();
+	$fileList.empty();
+
+	// 重置文件选择框
+	$('.choose').val('');
+
+	// 重置重复文件选择
+	duplicateChoice = 'cancel';
+
+	// 关闭重复文件弹窗
+	if (duplicateDialog.open) {
+		duplicateDialog.close?.();
+	}
+
+	// 重置上传状态
+	uploading = false;
+
+	render();
+}
+
+// 点击关闭上传弹窗
+$('#close-upload').on('click', resetUpload);
 
 // 初始化
 render();

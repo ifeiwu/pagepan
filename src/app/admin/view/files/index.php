@@ -10,8 +10,8 @@
                         新建
                     </button>
                     <div class="dropdown" data-sp-toggle="#create-file-trigger" data-sp-placement="bottom-center">
-                        <button class="dropdown-item">新建文件夹</button>
-                        <button class="dropdown-item">新建空文件</button>
+                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/file-dialog')">新建文件夹</button>
+                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/folder-dialog')">新建空文件</button>
                     </div>
                 </div>
                 <div>
@@ -37,10 +37,14 @@
             <div class="sidebar-group">
                 <nav class="sidebar-menu">
                     <div class="sidebar-menu-item">
-                        <a href="#" class="sidebar-menu-button">
+                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query')">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+                            <span>全部文件</span>
+                        </button>
+                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent')">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
                             <span>最近上传</span>
-                        </a>
+                        </button>
                     </div>
                 </nav>
             </div>
@@ -48,17 +52,11 @@
     </aside>
     <main class="flex h-full flex-1 flex-col overflow-hidden">
         <header class="flex h-16 shrink-0 items-center gap-2 px-4">
-            <nav class="breadcrumb text-sm">
-                <a href="#" class="breadcrumb-link">所有文件</a>
-                <span class="breadcrumb-separator" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-            </span>
-                <span class="breadcrumb-page">目录</span>
-            </nav>
+            <nav id="breadcrumb-path"></nav>
         </header>
         <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">
 
-            <table id="table" class="table table-lg"
+            <table id="table" class="table"
                     data-signals:ids="[]"
                     data-signals="{}"
                     data-indicator="fetching"
@@ -75,11 +73,10 @@
                                             ? [...document.querySelectorAll(`input[name='ids[]']`)].map(el => el.value)
                                             : Array($perpage).fill('')">
                     </th>
-                    <th class="table-head">文件信息</th>
-                    <th class="table-head w-25">图片尺寸</th>
+                    <th class="table-head">文件名称</th>
                     <th class="table-head w-25">文件大小</th>
-                    <th class="table-head w-15">文件类型</th>
-                    <th class="table-head w-25 text-right">操作</th>
+                    <th class="table-head w-36">修改时间</th>
+                    <th class="table-head w-15 text-right">操作</th>
                 </tr>
                 </thead>
                 <tbody class="table-body"></tbody>
@@ -106,3 +103,5 @@
 </div>
 
 <template id="UploadDialog"></template>
+<template id="CreateFolderDialog"></template>
+<template id="CreateFileDialog"></template>

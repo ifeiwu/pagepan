@@ -274,6 +274,7 @@
               setStatus(item, "success", 100);
             } else {
               setStatus(item, "failed");
+              alert(xhr.statusText);
             }
             resolve();
           });
@@ -343,6 +344,21 @@
           render();
         }
       });
+      function resetUpload() {
+        for (const item of items.values()) {
+          if (item.xhr) item.xhr.abort();
+        }
+        items.clear();
+        $fileList.empty();
+        $(".choose").val("");
+        duplicateChoice = "cancel";
+        if (duplicateDialog.open) {
+          duplicateDialog.close?.();
+        }
+        uploading = false;
+        render();
+      }
+      $("#close-upload").on("click", resetUpload);
       render();
     }
   });
