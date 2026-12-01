@@ -13,7 +13,7 @@ $icons = [
         'file' => '<svg viewBox="0 0 48 48" width="48" height="48"><path fill="#90CAF9" d="M40 45H8V3h22l10 10z"/><path fill="#E1F5FE" d="M38.5 14H29V4.5z"/><path fill="#1976D2" d="M16 21h17v2H16zm0 4h13v2H16zm0 4h17v2H16zm0 4h13v2H16z"/></svg>',
 ];
 
-foreach ($items as $item):
+foreach ($items as $index => $item):
     $path = $item['path'];
     $name = $item['name'];
     $type = $item['type'];
@@ -53,26 +53,24 @@ foreach ($items as $item):
                 : $text;
     }
     ?>
-    <tr class="table-row">
+    <tr id="item-<?=md5($relativePath)?>" class="table-row">
         <td class="table-cell">
-            <input type="checkbox" name="ids[]" class="checkbox" value="<?= $safeUrl ?>" data-bind:ids>
+            <input type="checkbox" name="paths[]" class="checkbox" value="<?= $safeUrl ?>" data-bind:paths>
         </td>
         <td class="table-cell">
-            <div class="flex items-center gap-2" title="<?= $safeUrl ?>"><?= $link ?></div>
+            <div class="flex items-center gap-2" title="<?= $relativePath ?>"><?= $link ?></div>
         </td>
         <td class="table-cell"><?= $type !== 'dir' ? $size : '' ?></td>
         <td class="table-cell"><?= $mtime ? date('Y-m-d H:i', $mtime) : '' ?></td>
         <td class="table-cell text-right">
-            <button type="button" class="btn btn-ghost btn-icon hover:text-red-600" data-title="删除"
-                    data-on:click="confirm('确定要删除【<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>】吗?') && @get('/admin/files/delete?id=')">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash preview-icon">
-                    <path d="M10 11v6"/>
-                    <path d="M14 11v6"/>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
-                    <path d="M3 6h18"/>
-                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                </svg>
-            </button>
+            <button id="dd-item-<?=$index?>-trigger" class="btn btn-outline">Open</button>
+
+            <div class="dropdown" data-sp-toggle="#dd-item-<?=$index?>-trigger">
+                <button class="dropdown-item">重命名</button>
+                <button class="dropdown-item">复制链接</button>
+                <button class="dropdown-item text-red-500"
+                        data-on:click="@get('/admin/files/delete/dialog?path=<?=$safeUrl?>')">删除</button>
+            </div>
         </td>
     </tr>
 <?php endforeach; ?>

@@ -57,11 +57,12 @@
         <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">
 
             <table id="table" class="table"
-                    data-signals:ids="[]"
+                    data-signals:paths="[]"
                     data-signals="{}"
                     data-indicator="fetching"
                     data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
                     data-on-signal-patch="@get('/admin/files/query',{filterSignals:{include:/^(curdir|kword)$/}})"
+                    data-on:reload="@get('/admin/files/query')"
                     data-init="$curdir=''">
                 <thead class="table-header sticky top-0 z-10 bg-white">
                 <tr class="table-row *:font-bold">
@@ -69,8 +70,8 @@
                         <input type="checkbox" class="checkbox"
                                data-bind:checkall
                                data-on:change="
-                                            $ids = $checkall
-                                            ? [...document.querySelectorAll(`input[name='ids[]']`)].map(el => el.value)
+                                            $paths = $checkall
+                                            ? [...document.querySelectorAll(`input[name='paths[]']`)].map(el => el.value)
                                             : Array($perpage).fill('')">
                     </th>
                     <th class="table-head">文件名称</th>
@@ -85,13 +86,13 @@
             <div class="text-center text-gray-500 mt-10" style="display:none" data-show="$nodata">没有找到相关记录</div>
 
             <div class="action-bar"
-                 data-effect="$ids.some(id=>id!=='')?sp.actionBar(el).show():sp.actionBar(el).hide()">
+                 data-effect="$paths.some(id=>id!=='')?sp.actionBar(el).show():sp.actionBar(el).hide()">
                 <div class="tabular-nums px-2">
-                    <span id="action-bar-count" data-text="$ids.filter(Boolean).length">0</span> 已选择
+                    <span id="action-bar-count" data-text="$paths.filter(Boolean).length">0</span> 已选择
                 </div>
                 <div class="separator separator-vertical"></div>
                 <button class="btn btn-ghost btn-sm text-destructive hover:text-destructive"
-                        data-on:click="confirm('确定要删除已选择的记录吗?') && @get('/admin/files/delete/checks')">
+                        data-on:click="@get('/admin/files/delete/dialog')">
                     <svg class="icon-start" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     删除
                 </button>
@@ -105,3 +106,5 @@
 <template id="UploadDialog"></template>
 <template id="CreateFolderDialog"></template>
 <template id="CreateFileDialog"></template>
+<template id="DeleteFileDialog"></template>
+<template id="DeleteFolderDialog"></template>

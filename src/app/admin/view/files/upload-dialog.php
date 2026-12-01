@@ -11,7 +11,7 @@
             </button>
 
             <div class="dialog-header">
-                <h2 class="dialog-title font-bold text-sm">上传文件到<span class="font-normal">【/files】</span></h2>
+                <h2 class="dialog-title">上传文件到<span class="font-normal">【/files】</span></h2>
             </div>
 
             <div class="dialog-content scrollbar-sm max-h-[50vh] overflow-y-auto">

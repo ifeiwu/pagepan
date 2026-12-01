@@ -38,7 +38,12 @@
 }
 
 @utility field {
-    gap: var(--spacing);
+    gap: calc(var(--spacing) * 1.5);
+}
+
+@utility dialog-title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-bold);
 }
 
 /* :root {

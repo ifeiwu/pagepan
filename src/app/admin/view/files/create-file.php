@@ -2,7 +2,7 @@
     <form class="dialog-panel"
           data-on:submit="@post('/admin/files/create/file',{contentType:'form'})">
         <div class="dialog-header">
-            <h2 class="dialog-title font-bold text-[17px]">创建空白文件</h2>
+            <h2 class="dialog-title">创建空白文件</h2>
         </div>
         <div class="dialog-content">
             <div class="field">

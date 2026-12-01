@@ -2,7 +2,7 @@
     <form class="dialog-panel"
           data-on:submit="@post('/admin/files/create/folder',{contentType:'form'})">
         <div class="dialog-header">
-            <h2 class="dialog-title font-bold text-[17px]">创建文件夹</h2>
+            <h2 class="dialog-title">创建文件夹</h2>
             <p class="dialog-description">支持多级目录创建，如：abc/123</p>
         </div>
         <div class="dialog-content">
