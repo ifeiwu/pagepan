@@ -1,14 +1,17 @@
 import { uppie } from 'uppie';
 
 // DOM
-const $dropzone = $('#dropzone');
-const $fileTable = $('#file-table');
-const $fileList = $('#file-list');
-const $start = $('#start-upload');
-const $clear = $('#clear-files');
+const $uploadDialog = $('#UploadDialog');
+const $dropzone = $uploadDialog.find('#dropzone');
+const $fileTable = $uploadDialog.find('#file-table');
+const $fileList = $uploadDialog.find('#file-list');
+const $start = $uploadDialog.find('#start-upload');
+const $clear = $uploadDialog.find('#clear-files');
 
-const duplicateDialog = document.querySelector('#duplicate-dialog');
-const duplicateList = document.querySelector('#duplicate-list');
+const curdir = $uploadDialog.find('input[name="curdir"]').val();
+
+const duplicateDialog = $uploadDialog.find('#duplicate-dialog')[0];
+const duplicateList = $uploadDialog.find('#duplicate-list')[0];
 
 // 接口
 const API = {
@@ -83,7 +86,7 @@ function addFiles(paths, formData) {
 
 		// 操作
 		const $action = $('<td class="table-cell text-right">').append(
-			$('<button type="button" class="btn btn-ghost btn-xs" data-remove>').text('取消')
+			$('<button type="button" class="btn btn-ghost" data-remove>').text('取消')
 		);
 
 		const $row = $('<tr class="table-row">').append($name, $size, $status, $action);
@@ -183,6 +186,7 @@ async function checkDuplicates(list) {
 			'Content-Type': 'application/json'
 		},
 		body: JSON.stringify({
+			curdir: curdir,
 			files: list.map(item => ({
 				path: item.path,
 				size: item.size
@@ -251,6 +255,7 @@ function uploadFile(item, overwrite) {
 
 		formData.append('file', item.file);
 		formData.append('path', item.path);
+		formData.append('curdir', curdir);
 		formData.append('overwrite', overwrite ? '1' : '0');
 
 		// 上传进度
@@ -384,6 +389,8 @@ $start.on('click', async function () {
 	} finally {
 		uploading = false;
 		render();
+
+		DataStarHelper.event('#table', [], 'reload')
 	}
 });
 

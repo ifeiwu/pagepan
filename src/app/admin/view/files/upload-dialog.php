@@ -11,7 +11,10 @@
             </button>
 
             <div class="dialog-header">
-                <h2 class="dialog-title">上传文件到<span class="font-normal">【/files】</span></h2>
+                <h2 class="dialog-title">
+                    上传文件到<span class="font-normal">【/<?= $curdir ?>】</span>
+                    <input type="hidden" name="curdir" value="<?= $curdir ?>">
+                </h2>
             </div>
 
             <div class="dialog-content scrollbar-sm max-h-[50vh] overflow-y-auto">
@@ -79,7 +82,7 @@
             </div>
 
             <div class="dialog-content">
-                <div class="table-container max-h-72 overflow-y-auto">
+                <div class="table-container scrollbar-sm max-h-[50vh] overflow-y-auto">
                     <table class="table">
                         <thead class="table-header">
                         <tr class="table-row">
@@ -94,15 +97,9 @@
             </div>
 
             <div class="dialog-footer justify-end">
-                <button type="button" class="btn btn-outline" data-duplicate-choice="cancel" data-sp-dismiss autofocus>
-                    取消上传
-                </button>
-                <button type="button" class="btn btn-secondary" data-duplicate-choice="skip" data-sp-dismiss>
-                    跳过重复文件
-                </button>
-                <button type="button" class="btn" data-duplicate-choice="overwrite" data-sp-dismiss>
-                    覆盖重复文件
-                </button>
+                <button type="button" class="btn btn-outline" data-duplicate-choice="cancel" data-sp-dismiss autofocus>取消上传</button>
+                <button type="button" class="btn btn-secondary" data-duplicate-choice="skip" data-sp-dismiss>跳过重复文件</button>
+                <button type="button" class="btn" data-duplicate-choice="overwrite" data-sp-dismiss>覆盖重复文件</button>
             </div>
 
         </div>
@@ -123,7 +120,6 @@
             cursor: pointer;
         }
     </style>
-
 
     <script src="/assets/admin/js/files-upload.js"></script>
 </div>

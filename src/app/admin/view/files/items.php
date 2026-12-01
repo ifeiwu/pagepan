@@ -55,20 +55,22 @@ foreach ($items as $index => $item):
     ?>
     <tr id="item-<?=md5($relativePath)?>" class="table-row">
         <td class="table-cell">
-            <input type="checkbox" name="paths[]" class="checkbox" value="<?= $safeUrl ?>" data-bind:paths>
+            <input type="checkbox" name="paths[]" class="checkbox" value="<?= $safeUrl ?>">
         </td>
         <td class="table-cell">
             <div class="flex items-center gap-2" title="<?= $relativePath ?>"><?= $link ?></div>
         </td>
-        <td class="table-cell"><?= $type !== 'dir' ? $size : '' ?></td>
+        <td class="table-cell"><?= $type !== 'dir' ? $size : $size ?></td>
         <td class="table-cell"><?= $mtime ? date('Y-m-d H:i', $mtime) : '' ?></td>
         <td class="table-cell text-right">
-            <button id="dd-item-<?=$index?>-trigger" class="btn btn-outline">Open</button>
+            <button id="dd-item-<?=$index?>-trigger" class="btn btn-ghost">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ellipsis preview-icon"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            </button>
 
             <div class="dropdown" data-sp-toggle="#dd-item-<?=$index?>-trigger">
-                <button class="dropdown-item">重命名</button>
-                <button class="dropdown-item">复制链接</button>
-                <button class="dropdown-item text-red-500"
+                <button type="button" class="dropdown-item">重命名</button>
+                <button type="button" class="dropdown-item">复制链接</button>
+                <button type="button" class="dropdown-item text-red-500"
                         data-on:click="@get('/admin/files/delete/dialog?path=<?=$safeUrl?>')">删除</button>
             </div>
         </td>

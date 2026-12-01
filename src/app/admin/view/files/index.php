@@ -1,5 +1,7 @@
 <?php $this->layout('admin');?>
 
+<script src="/assets/admin/js/files.js"></script>
+
 <div class="flex h-full items-start">
     <aside class="sidebar-static border-r">
         <div class="sidebar-content">
@@ -16,7 +18,10 @@
                 </div>
                 <div>
                     <button class="btn"
-                        data-on:click="@get('/admin/files/upload/dialog')">上传文件</button>
+                        data-on:click="@get('/admin/files/upload/dialog')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload preview-icon"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+                        上传文件
+                    </button>
                     <!--<button id="upload-file-trigger" class="btn">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload preview-icon"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
                         上传
@@ -38,11 +43,11 @@
                 <nav class="sidebar-menu">
                     <div class="sidebar-menu-item">
                         <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query')">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hard-drive preview-icon"><path d="M10 16h.01"/><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M21.946 12.013H2.054"/><path d="M6 16h.01"/></svg>
                             <span>全部文件</span>
                         </button>
                         <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent')">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-search preview-icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/></svg>
                             <span>最近上传</span>
                         </button>
                     </div>
@@ -56,48 +61,43 @@
         </header>
         <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">
 
-            <table id="table" class="table"
-                    data-signals:paths="[]"
-                    data-signals="{}"
-                    data-indicator="fetching"
-                    data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
-                    data-on-signal-patch="@get('/admin/files/query',{filterSignals:{include:/^(curdir|kword)$/}})"
-                    data-on:reload="@get('/admin/files/query')"
-                    data-init="$curdir=''">
-                <thead class="table-header sticky top-0 z-10 bg-white">
-                <tr class="table-row *:font-bold">
-                    <th class="table-head w-10">
-                        <input type="checkbox" class="checkbox"
-                               data-bind:checkall
-                               data-on:change="
-                                            $paths = $checkall
-                                            ? [...document.querySelectorAll(`input[name='paths[]']`)].map(el => el.value)
-                                            : Array($perpage).fill('')">
-                    </th>
-                    <th class="table-head">文件名称</th>
-                    <th class="table-head w-25">文件大小</th>
-                    <th class="table-head w-36">修改时间</th>
-                    <th class="table-head w-15 text-right">操作</th>
-                </tr>
-                </thead>
-                <tbody class="table-body"></tbody>
-            </table>
+            <form id="form-table">
+                <table id="table" class="table"
+                        data-signals="{}"
+                        data-indicator="fetching"
+                        data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
+                        data-on-signal-patch="@get('/admin/files/query',{filterSignals:{include:/^(curdir|kword)$/}})"
+                        data-on:reload="@get('/admin/files/query')"
+                        data-on:curdir="$curdir = evt.detail"
+                        data-init="$curdir=(new URLSearchParams(window.location.search)).get('curdir') || ''">
+                    <thead class="table-header sticky top-0 z-10 bg-white">
+                    <tr class="table-row *:font-bold">
+                        <th class="table-head w-10">
+                            <input type="checkbox" class="checkbox check-all">
+                        </th>
+                        <th class="table-head">文件名称</th>
+                        <th class="table-head w-25">大小</th>
+                        <th class="table-head w-36">修改时间</th>
+                        <th class="table-head w-15 text-right">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody class="table-body"></tbody>
+                </table>
 
-            <div class="text-center text-gray-500 mt-10" style="display:none" data-show="$nodata">没有找到相关记录</div>
+                <div class="text-center text-gray-500 mt-10" style="display:none" data-show="$nodata">没有找到相关记录</div>
 
-            <div class="action-bar"
-                 data-effect="$paths.some(id=>id!=='')?sp.actionBar(el).show():sp.actionBar(el).hide()">
-                <div class="tabular-nums px-2">
-                    <span id="action-bar-count" data-text="$paths.filter(Boolean).length">0</span> 已选择
+                <div class="action-bar">
+                    <div class="tabular-nums px-2">
+                        <span class="action-bar-count">0</span> 已选择
+                    </div>
+                    <div class="separator separator-vertical"></div>
+                    <button type="submit" class="btn btn-ghost btn-sm text-destructive hover:text-destructive"
+                            data-on:click="@post('/admin/files/delete/dialog',{contentType:'form'})">
+                        <svg class="icon-start" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        删除
+                    </button>
                 </div>
-                <div class="separator separator-vertical"></div>
-                <button class="btn btn-ghost btn-sm text-destructive hover:text-destructive"
-                        data-on:click="@get('/admin/files/delete/dialog')">
-                    <svg class="icon-start" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                    删除
-                </button>
-            </div>
-
+            </form>
 
         </div>
     </main>
@@ -106,5 +106,4 @@
 <template id="UploadDialog"></template>
 <template id="CreateFolderDialog"></template>
 <template id="CreateFileDialog"></template>
-<template id="DeleteFileDialog"></template>
-<template id="DeleteFolderDialog"></template>
+<template id="DeleteDialog"></template>

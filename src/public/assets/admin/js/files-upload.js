@@ -90,13 +90,15 @@
   var require_files_upload = __commonJS({
     "assets/admin/js/files-upload.js"() {
       init_dist();
-      var $dropzone = $("#dropzone");
-      var $fileTable = $("#file-table");
-      var $fileList = $("#file-list");
-      var $start = $("#start-upload");
-      var $clear = $("#clear-files");
-      var duplicateDialog = document.querySelector("#duplicate-dialog");
-      var duplicateList = document.querySelector("#duplicate-list");
+      var $uploadDialog = $("#UploadDialog");
+      var $dropzone = $uploadDialog.find("#dropzone");
+      var $fileTable = $uploadDialog.find("#file-table");
+      var $fileList = $uploadDialog.find("#file-list");
+      var $start = $uploadDialog.find("#start-upload");
+      var $clear = $uploadDialog.find("#clear-files");
+      var curdir = $uploadDialog.find('input[name="curdir"]').val();
+      var duplicateDialog = $uploadDialog.find("#duplicate-dialog")[0];
+      var duplicateList = $uploadDialog.find("#duplicate-list")[0];
       var API = {
         check: "/admin/files/upload/check",
         upload: "/admin/files/upload/file"
@@ -142,7 +144,7 @@
             )
           );
           const $action = $('<td class="table-cell text-right">').append(
-            $('<button type="button" class="btn btn-ghost btn-xs" data-remove>').text("\u53D6\u6D88")
+            $('<button type="button" class="btn btn-ghost" data-remove>').text("\u53D6\u6D88")
           );
           const $row = $('<tr class="table-row">').append($name, $size, $status, $action);
           item.$row = $row;
@@ -211,6 +213,7 @@
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
+            curdir,
             files: list.map((item) => ({
               path: item.path,
               size: item.size
@@ -256,6 +259,7 @@
           setStatus(item, "uploading");
           formData.append("file", item.file);
           formData.append("path", item.path);
+          formData.append("curdir", curdir);
           formData.append("overwrite", overwrite ? "1" : "0");
           xhr.upload.addEventListener("progress", (event) => {
             if (!event.lengthComputable || !items.has(item.id)) return;
@@ -342,6 +346,7 @@
         } finally {
           uploading = false;
           render();
+          DataStarHelper.event("#table", [], "reload");
         }
       });
       function resetUpload() {

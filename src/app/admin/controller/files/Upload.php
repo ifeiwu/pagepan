@@ -21,6 +21,7 @@ class Upload
 
         // 渲染编辑弹窗
         $html = view2()->render('files/upload-dialog', [
+            'curdir' => $ds->getSignals('curdir')
         ]);
 
         // 更新页面内容并显示弹窗
@@ -48,7 +49,7 @@ class Upload
                 return json(['success' => false, 'message' => '文件路径不合法：' . (string) $path]);
             }
 
-            $target = $this->targetPath($path);
+            $target = $this->targetPath("{$data['curdir']}/$path");
 
             if (is_file($target)) {
                 $duplicates[] = [
@@ -70,13 +71,14 @@ class Upload
     {
         $file = $request->file('file');
         $path = $request->post('path', '');
+        $curdir = $request->post('curdir', '');
         $overwrite = $request->post('overwrite') === '1';
 
         if (!$file || !$this->validPath($path)) {
             return json(['success' => false, 'message' => '文件或路径无效']);
         }
 
-        $target = $this->targetPath($path);
+        $target = $this->targetPath("$curdir/$path");
 
         // 已存在的文件不允许覆盖
         if (file_exists($target) && !$overwrite) {

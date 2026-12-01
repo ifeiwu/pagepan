@@ -3,12 +3,13 @@
 namespace app\admin\controller\files;
 
 use support\Request;
+use support\FileSystem as FS;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 
 class Query
 {
-    private string $basePath = '/files';
+    private string $root = '/files';
 
     public function index(Request $request): void
     {
@@ -19,14 +20,14 @@ class Query
         $curdir = trim(str_replace('\\', '/', $signals['curdir'] ?? ''), '/');
         $query = trim($signals['query'] ?? '');
 
-        $basePath = public_path($this->basePath);
-        $path = public_path("$this->basePath/$curdir");
+        $root = public_path($this->root);
+        $path = public_path("$this->root/$curdir");
 
         // 防止通过 ../ 访问文件管理目录以外的路径
-        $realBasePath = realpath($basePath);
+        $realRoot = realpath($root);
         $realPath = realpath($path);
 
-        if (!$realBasePath || !$realPath || !str_starts_with($realPath . DIRECTORY_SEPARATOR, $realBasePath . DIRECTORY_SEPARATOR)) {
+        if (!$realRoot || !$realPath || !str_starts_with($realPath . DIRECTORY_SEPARATOR, $realRoot . DIRECTORY_SEPARATOR)) {
             $ds->inner('', '#table>tbody');
             $ds->signals(['nodata' => true])->close();
             return;
@@ -73,6 +74,12 @@ class Query
 
         $ds->element($html);
 
+        $ds->script("(function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('curdir', '$curdir');
+            history.pushState({}, '', url);
+        })();");
+
         if (!$items) {
             $ds->inner('', '#table>tbody');
             $ds->signals(['nodata' => true])->close();
@@ -82,6 +89,9 @@ class Query
         $html = view2()->render('files/items', ['items' => $items]);
 
         $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
+
+        $ds->script('initTableCheckAll()');
+
         $ds->signals(['nodata' => false])->close();
     }
 
@@ -93,7 +103,7 @@ class Query
         $ds = datastar();
 
         $finder = Finder::create()
-            ->in(public_path($this->basePath))
+            ->in(public_path($this->root))
             ->files()
             ->date('since 7 days ago')
             ->sortByChangedTime()
@@ -131,17 +141,17 @@ class Query
                 'path' => $this->getRelativePath($file->getPath(), $filesystem),
                 'name' => $file->getFilename(),
                 'ext' => strtolower($file->getExtension()),
-                'size' => $file->getSize(),
+                'size' => FS::format($file->getSize(), 0),
                 'type' => $file->getType(),
                 'mime' => $mime,
                 'mtime' => $file->getMTime(),
             ];
 
-            if (str_starts_with($mime, 'image/')) {
-                $size = @getimagesize($realPath);
-                $item['width'] = $size[0] ?? 0;
-                $item['height'] = $size[1] ?? 0;
-            }
+//            if (str_starts_with($mime, 'image/')) {
+//                $size = @getimagesize($realPath);
+//                $item['width'] = $size[0] ?? 0;
+//                $item['height'] = $size[1] ?? 0;
+//            }
 
             $files[] = $item;
         }
@@ -157,11 +167,15 @@ class Query
         $dirs = [];
 
         foreach ($finder as $dir) {
+            $path = $this->getRelativePath($dir->getPath(), $filesystem);
+            $name = $dir->getFilename();
+            $size = FS::dirSize(public_path("$this->root/$path/$name"));
+
             $dirs[] = [
                 'path' => $this->getRelativePath($dir->getPath(), $filesystem),
-                'name' => $dir->getFilename(),
+                'name' => $name,
                 'ext' => '',
-                'size' => 0,
+                'size' => FS::format($size, 0),
                 'type' => $dir->getType(),
                 'mime' => '',
                 'mtime' => $dir->getMTime(),
@@ -176,7 +190,7 @@ class Query
      */
     private function getRelativePath(string $path, Filesystem $filesystem): string
     {
-        $path = $filesystem->makePathRelative($path, public_path($this->basePath));
+        $path = $filesystem->makePathRelative($path, public_path($this->root));
 
         return $path === './' ? '' : rtrim($path, '/');
     }

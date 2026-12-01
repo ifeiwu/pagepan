@@ -42,7 +42,7 @@
 }
 
 @utility dialog-title {
-    font-size: var(--text-sm);
+    font-size: 15px;
     font-weight: var(--font-weight-bold);
 }
 

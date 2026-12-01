@@ -3,6 +3,7 @@
 namespace app\admin\controller\files;
 
 use app\exception\DatastarAlertException;
+use support\FileSystem;
 use support\Request;
 use support\Response;
 
@@ -16,44 +17,57 @@ class Delete
         if ($path) {
             $paths = [$path];
         } else {
-            $paths = $ds->getSignals('paths');
+            $paths = post('paths');
         }
-//        $file_path = public_path("files/$path");
 
-        /*if (is_file($file_path)) {
-            $html = view2()->render('files/delete-file-dialog', ['paths' => [$path]]);
-            $selector = '#DeleteFileDialog';
-        } else {
-            $html = view2()->render('files/delete-folder-dialog', ['paths' => [$path]]);
-            $selector = '#DeleteFolderDialog';
-        }*/
+        $dirs = $files = [];
+        foreach ($paths as $path) {
+            $file_path = public_path("files/$path");
+            if (is_file($file_path)) {
+                $files[] = $path;
+            } else {
+                $dirs[] = $path;
+            }
+        }
 
-        $html = view2()->render('files/delete-file-dialog', ['paths' => $paths]);
-        $selector = '#DeleteFileDialog';
+        $html = view2()->render('files/delete-dialog', [
+            'dirs' => $dirs,
+            'files' => $files
+        ]);
 
-        $ds->element($html);
-        $ds->script("sp.dialog(document.querySelector('$selector')).show()");
+        $ds->replace($html, '#DeleteDialog');
+        $ds->script("sp.dialog(document.querySelector('#DeleteDialog')).show()");
         $ds->close();
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): void
     {
         $ds = datastar();
-        $path = get('path');
-        $file_path = public_path("files/$path");
+        $paths = post('paths');
 
-        if (is_file($file_path)) {
-            if (!unlink($file_path)) {
-                throw new DatastarAlertException("【{$path}】删除失败");
-            }
-        } else {
-            // 删除目录
-            if (!@rmdir($file_path)) {
-                throw new DatastarAlertException("删除目录前，请先清空「{$path}」中的所有记录。");
-            }
+        if (!$paths) {
+            $ds->script("sp.toast.info('未选择任何文件或文件夹', {position:'top-center'})")->close();
+            return;
         }
 
-        $ds->remove('#item-' . md5($path));
+        foreach ($paths as $path) {
+            $file_path = public_path("files/$path");
+
+            if (is_file($file_path)) {
+                if (!unlink($file_path)) {
+                    throw new DatastarAlertException("【{$path}】删除文件失败");
+                }
+            } else {
+                // 删除目录
+                if (!FileSystem::rrmdir($file_path)) {
+                    throw new DatastarAlertException("【{$path}】删除文件夹失败");
+                }
+            }
+
+            $ds->remove('#item-' . md5($path));
+        }
+
+        $ds->script('initTableCheckAll()');
         $ds->close();
     }
 }
