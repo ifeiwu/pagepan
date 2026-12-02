@@ -90,15 +90,16 @@
   var require_files_upload = __commonJS({
     "assets/admin/js/files-upload.js"() {
       init_dist();
-      var $uploadDialog = $("#UploadDialog");
-      var $dropzone = $uploadDialog.find("#dropzone");
-      var $fileTable = $uploadDialog.find("#file-table");
-      var $fileList = $uploadDialog.find("#file-list");
-      var $start = $uploadDialog.find("#start-upload");
-      var $clear = $uploadDialog.find("#clear-files");
-      var curdir = $uploadDialog.find('input[name="curdir"]').val();
-      var duplicateDialog = $uploadDialog.find("#duplicate-dialog")[0];
-      var duplicateList = $uploadDialog.find("#duplicate-list")[0];
+      var $UploadContainer = $("#UploadContainer");
+      var $dropzone = $UploadContainer.find("#dropzone");
+      var $fileTable = $UploadContainer.find("#file-table");
+      var $fileList = $UploadContainer.find("#file-list");
+      var $start = $UploadContainer.find("#start-upload");
+      var $clear = $UploadContainer.find("#clear-files");
+      var curdir = $UploadContainer.find('input[name="curdir"]').val();
+      var uploadDialog = $UploadContainer.find("#upload-dialog")[0];
+      var duplicateDialog = $UploadContainer.find("#duplicate-dialog")[0];
+      var duplicateList = $UploadContainer.find("#duplicate-list")[0];
       var API = {
         check: "/admin/files/upload/check",
         upload: "/admin/files/upload/file"
@@ -363,7 +364,10 @@
         uploading = false;
         render();
       }
-      $("#close-upload").on("click", resetUpload);
+      uploadDialog.addEventListener("sp-hidden", (e) => {
+        if (e.target !== uploadDialog) return;
+        resetUpload();
+      });
       render();
     }
   });

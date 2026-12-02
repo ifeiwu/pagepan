@@ -25,7 +25,7 @@ class Upload
         ]);
 
         // 更新页面内容并显示弹窗
-        $ds->element($html);
+        $ds->replace($html, '#UploadContainer');
         $ds->script('sp.dialog(document.querySelector("#upload-dialog")).show()');
 
         $ds->close();

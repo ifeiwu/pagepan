@@ -57,6 +57,31 @@
           openItemEdit(data.title, data.url);
         });
       });
+      window.initTableCheckAll = function() {
+        const formTable = document.querySelector("#form-table");
+        const checkAll = formTable.querySelector(".check-all");
+        const checkboxes = formTable.querySelectorAll('input[name="ids[]"]');
+        const actionBar = formTable.querySelector(".action-bar");
+        const actionBarCount = formTable.querySelector(".action-bar-count");
+        const getCheckedCount = () => {
+          return [...checkboxes].filter((item) => item.checked).length;
+        };
+        const update = () => {
+          const count = getCheckedCount();
+          checkAll.checked = count === checkboxes.length && count > 0;
+          checkAll.indeterminate = count > 0 && count < checkboxes.length;
+          actionBarCount.textContent = count;
+          count > 0 ? sp.actionBar(actionBar).show() : sp.actionBar(actionBar).hide();
+        };
+        checkAll.addEventListener("change", () => {
+          checkboxes.forEach((item) => item.checked = checkAll.checked);
+          update();
+        });
+        checkboxes.forEach((item) => {
+          item.addEventListener("change", update);
+        });
+        update();
+      };
     }
   });
   require_dataset();

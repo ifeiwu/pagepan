@@ -1,17 +1,18 @@
 import { uppie } from 'uppie';
 
 // DOM
-const $uploadDialog = $('#UploadDialog');
-const $dropzone = $uploadDialog.find('#dropzone');
-const $fileTable = $uploadDialog.find('#file-table');
-const $fileList = $uploadDialog.find('#file-list');
-const $start = $uploadDialog.find('#start-upload');
-const $clear = $uploadDialog.find('#clear-files');
+const $UploadContainer = $('#UploadContainer');
+const $dropzone = $UploadContainer.find('#dropzone');
+const $fileTable = $UploadContainer.find('#file-table');
+const $fileList = $UploadContainer.find('#file-list');
+const $start = $UploadContainer.find('#start-upload');
+const $clear = $UploadContainer.find('#clear-files');
 
-const curdir = $uploadDialog.find('input[name="curdir"]').val();
+const curdir = $UploadContainer.find('input[name="curdir"]').val();
 
-const duplicateDialog = $uploadDialog.find('#duplicate-dialog')[0];
-const duplicateList = $uploadDialog.find('#duplicate-list')[0];
+const uploadDialog = $UploadContainer.find('#upload-dialog')[0]
+const duplicateDialog = $UploadContainer.find('#duplicate-dialog')[0];
+const duplicateList = $UploadContainer.find('#duplicate-list')[0];
 
 // 接口
 const API = {
@@ -423,7 +424,11 @@ function resetUpload() {
 }
 
 // 点击关闭上传弹窗
-$('#close-upload').on('click', resetUpload);
+uploadDialog.addEventListener("sp-hidden", (e) => {
+	if (e.target !== uploadDialog) return;
+
+	resetUpload()
+});
 
 // 初始化
 render();

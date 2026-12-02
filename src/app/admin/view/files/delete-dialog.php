@@ -36,7 +36,5 @@
             <button type="submit" class="btn btn-destructive" data-sp-dismiss>确认</button>
         </div>
     </form>
-    <script>
-		initDeleteCheckAll()
-    </script>
+    <script>initDeleteCheckAll();</script>
 </dialog>

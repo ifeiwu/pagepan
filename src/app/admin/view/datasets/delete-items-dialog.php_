@@ -1,0 +1,23 @@
+<dialog id="DeleteItemsDialog" class="dialog" role="alertdialog" data-sp-static>
+    <form class="dialog-panel"
+          data-on:submit="@post('/admin/datasets/items/delete',{contentType:'form'})">
+        <div class="dialog-header">
+            <h2 class="dialog-title">确定要删除吗？</h2>
+        </div>
+        <div class="dialog-content scrollbar-sm max-h-[50vh] overflow-y-auto">
+            <ul class="flex flex-col gap-1">
+                <?php foreach ($items as $index => $item): ?>
+                    <li>
+                        <?= $item->title ?>
+                        <input name="ids[]" type="hidden" value="<?= $item->id ?>"/>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+        <div class="dialog-footer">
+            <input type="hidden" name="dataset_id" value="<?= $dataset_id ?>">
+            <button type="button" class="btn btn-outline" data-sp-dismiss autofocus>取消</button>
+            <button type="submit" class="btn btn-destructive" data-sp-dismiss>确认</button>
+        </div>
+    </form>
+</dialog>

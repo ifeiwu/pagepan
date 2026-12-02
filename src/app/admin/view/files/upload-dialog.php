@@ -1,4 +1,4 @@
-<div id="UploadDialog">
+<div id="UploadContainer">
     <!-- 上传文件弹窗 -->
     <dialog id="upload-dialog" class="dialog" data-sp-static>
         <div class="dialog-panel min-w-2xl">

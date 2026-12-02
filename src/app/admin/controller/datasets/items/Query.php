@@ -50,7 +50,10 @@ class Query
 
         $html = view2()->render('datasets/items', ['items' => $items]);
         $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
+
         $ds->inner($this->getPaginatorHtml($total, $perpage, $pagenum), '.pagination');
+
+        $ds->script('initTableCheckAll()');
 
         $ds->signals(['nodata' => false])->close();
     }

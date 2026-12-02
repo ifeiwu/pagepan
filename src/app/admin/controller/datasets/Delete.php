@@ -36,4 +36,37 @@ class Delete
         // 结束 Datastar 响应
         $ds->close();
     }
+
+    public function dialog(): void
+    {
+        $ds = datastar();
+        $db = db();
+
+        $id = get('id');
+
+        // 查询数据源信息，不存在则提示无效数据源
+        $dataset = $db->table('dataset')->where('id', $id)->first();
+        if (!$dataset) {
+            throw new DatastarAlertException('无效数据源');
+        }
+
+        $html = <<<HTML
+        <dialog id="DeleteDialog" class="dialog" role="alertdialog" data-sp-static>
+            <div class="dialog-panel">
+                <div class="dialog-header">
+                    <h2 class="dialog-title">确定要删除数据源【{$dataset->title}】？</h2>
+                </div>
+                <div class="dialog-footer">
+                    <button class="btn btn-outline" data-sp-dismiss autofocus>取消</button>
+                    <button class="btn btn-destructive" data-sp-dismiss
+                        data-on:click="@get('/admin/datasets/delete?id={$id}')">确定</button>
+                </div>
+            </div>
+        </dialog>
+        HTML;
+
+        $ds->element($html);
+        $ds->script("sp.dialog(document.querySelector('#DeleteDialog')).show()");
+        $ds->close();
+    }
 }

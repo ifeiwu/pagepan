@@ -13,8 +13,7 @@ foreach ($items as $item):
     ?>
     <tr class="table-row" id="<?= "item-$id" ?>">
         <td class="table-cell">
-            <input type="checkbox" name="ids[]" class="checkbox" value="<?= $id ?>"
-                   data-bind:ids>
+            <input type="checkbox" name="ids[]" class="checkbox" value="<?= $id ?>">
         </td>
         <td class="table-cell">
             <div class="flex items-center gap-3">
@@ -55,7 +54,7 @@ foreach ($items as $item):
                 </svg>
             </button>
             <button class="btn btn-ghost btn-icon hover:text-red-600" data-title="删除"
-                    data-on:click="confirm('确定要删除【<?=$title?>】吗?') && @get('/admin/datasets/items/delete?id=<?= $id ?>')">
+                    data-on:click="@get('<?= "/admin/datasets/items/delete/dialog?dataset_id=$dataset_id&id=$id" ?>')">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash preview-icon">
                     <path d="M10 11v6"/>
                     <path d="M14 11v6"/>

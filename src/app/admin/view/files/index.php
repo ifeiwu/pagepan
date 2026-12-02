@@ -2,9 +2,10 @@
 
 <script src="/assets/admin/js/files.js"></script>
 
-<div class="flex h-full items-start">
-    <aside class="sidebar-static border-r">
+<div class="flex h-full">
+    <aside class="sidebar-static border-r" style="--sidebar-width:15rem">
         <div class="sidebar-content">
+
             <div class="flex pt-4 justify-center gap-4">
                 <div>
                     <button id="create-file-trigger" class="btn btn-outline">
@@ -22,20 +23,6 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload preview-icon"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
                         上传文件
                     </button>
-                    <!--<button id="upload-file-trigger" class="btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload preview-icon"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
-                        上传
-                    </button>
-                    <div class="dropdown *:relative *:overflow-hidden" data-sp-toggle="#upload-file-trigger" data-sp-placement="bottom-center">
-                        <button class="dropdown-item">
-                            <input type="file" class="choose" accept="*" multiple style="position:absolute;z-index:1;width:200%;height:200%;opacity:1;cursor:pointer;">
-                            上传文件
-                        </button>
-                        <button class="dropdown-item">
-                            <input type="file" class="choose" accept="*" multiple webkitdirectory style="position:absolute;z-index:1;width:200%;height:200%;opacity:1;cursor:pointer;">
-                            上传文件夹
-                        </button>
-                    </div>-->
                 </div>
             </div>
 
@@ -53,17 +40,19 @@
                     </div>
                 </nav>
             </div>
+
         </div>
     </aside>
     <main class="flex h-full flex-1 flex-col overflow-hidden">
+
         <header class="flex h-16 shrink-0 items-center gap-2 px-4">
             <nav id="breadcrumb-path"></nav>
         </header>
+
         <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">
 
             <form id="form-table">
                 <table id="table" class="table"
-                        data-signals="{}"
                         data-indicator="fetching"
                         data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
                         data-on-signal-patch="@get('/admin/files/query',{filterSignals:{include:/^(curdir|kword)$/}})"
@@ -91,7 +80,7 @@
                         <span class="action-bar-count">0</span> 已选择
                     </div>
                     <div class="separator separator-vertical"></div>
-                    <button type="submit" class="btn btn-ghost btn-sm text-destructive hover:text-destructive"
+                    <button type="button" class="btn btn-ghost btn-sm text-destructive hover:text-destructive"
                             data-on:click="@post('/admin/files/delete/dialog',{contentType:'form'})">
                         <svg class="icon-start" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                         删除
@@ -103,7 +92,7 @@
     </main>
 </div>
 
-<template id="UploadDialog"></template>
+<template id="UploadContainer"></template>
 <template id="CreateFolderDialog"></template>
 <template id="CreateFileDialog"></template>
 <template id="DeleteDialog"></template>

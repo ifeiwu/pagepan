@@ -44,3 +44,43 @@ require(['winbox'], function () {
         openItemEdit(data.title, data.url);
     });
 });
+
+// 初始化文件表格勾选
+window.initTableCheckAll = function () {
+    const formTable = document.querySelector('#form-table');
+    const checkAll = formTable.querySelector('.check-all');
+    const checkboxes = formTable.querySelectorAll('input[name="ids[]"]');
+    const actionBar = formTable.querySelector('.action-bar');
+    const actionBarCount = formTable.querySelector('.action-bar-count');
+
+    // 获取勾选数量
+    const getCheckedCount = () => {
+        return [...checkboxes].filter(item => item.checked).length;
+    };
+
+    // 更新状态
+    const update = () => {
+        const count = getCheckedCount();
+
+        checkAll.checked = count === checkboxes.length && count > 0;
+        checkAll.indeterminate = count > 0 && count < checkboxes.length;
+
+        actionBarCount.textContent = count;
+
+        count > 0 ? sp.actionBar(actionBar).show() : sp.actionBar(actionBar).hide();
+    };
+
+    // 全选 / 全不选
+    checkAll.addEventListener('change', () => {
+        checkboxes.forEach(item => item.checked = checkAll.checked);
+        update();
+    });
+
+    // 单项选择
+    checkboxes.forEach(item => {
+        item.addEventListener('change', update);
+    });
+
+    // 初始化
+    update();
+};
