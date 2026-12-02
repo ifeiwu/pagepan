@@ -2,6 +2,7 @@
 
 namespace app\admin\controller\files;
 
+use support\FileSystem;
 use support\Request;
 use support\Response;
 
@@ -20,4 +21,16 @@ class Index
         // 渲染数据源管理首页模板并返回响应
         return $view->display('files/index');
     }
+
+    public function usedSpace(Request $request): Response
+    {
+        $ds = datastar();
+
+        $size = FileSystem::dirSize(public_path('/files'));
+        $size = FileSystem::format($size);
+
+        $ds->inner($size, '#used-space');
+        $ds->close();
+    }
+
 }

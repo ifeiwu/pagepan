@@ -11,7 +11,7 @@ class Delete
     public function index(Request $request): void
     {
         $ds = datastar();
-        $paths = post('paths');
+        $paths = post('paths') ?: [];
 
         if (!$paths) {
             $ds->script("sp.toast.info('未选择任何文件或文件夹', {position:'top-center'})")->close();
@@ -19,17 +19,16 @@ class Delete
         }
 
         foreach ($paths as $path) {
-            $file_path = public_path("files/$path");
+            $file_path = $this->resolvePath($path);
 
-            if (is_file($file_path)) {
-                if (!unlink($file_path)) {
-                    throw new DatastarAlertException("【{$path}】删除文件失败");
-                }
-            } else {
-                // 删除目录
-                if (!FileSystem::rrmdir($file_path)) {
-                    throw new DatastarAlertException("【{$path}】删除文件夹失败");
-                }
+            // 删除文件或文件夹
+            $result = is_file($file_path)
+                ? unlink($file_path)
+                : (is_dir($file_path) && FileSystem::rrmdir($file_path));
+
+            if (!$result) {
+                $type = is_dir($file_path) ? '文件夹' : '文件';
+                throw new DatastarAlertException("【{$path}】删除{$type}失败");
             }
 
             $ds->remove('#item-' . md5($path));
@@ -42,66 +41,67 @@ class Delete
     public function dialog(): void
     {
         $ds = datastar();
-        $path = get('path') ?? null;
+        $path = get('path');
 
-        if ($path) {
-            $paths = [$path];
-        } else {
-            $paths = post('paths');
+        // 优先处理单个文件，否则获取批量选择的路径
+        $paths = $path ? [$path] : (post('paths') ?: []);
+
+        if (!$paths) {
+            $ds->script("sp.toast.info('未选择任何文件或文件夹', {position:'top-center'})")->close();
+            return;
         }
 
         $dirs = $files = [];
+
         foreach ($paths as $path) {
-            $file_path = public_path(urldecode("files/$path"));
+            $file_path = $this->resolvePath($path);
             if (is_file($file_path)) {
                 $files[] = $path;
-            } else {
+            } elseif (is_dir($file_path)) {
                 $dirs[] = $path;
             }
         }
 
-
-//        $html = view2()->render('files/delete-dialog', [
-//            'dirs' => $dirs,
-//            'files' => $files
-//        ]);
-
+        // 生成文件夹确认列表
         $dir_list = '';
         if ($dirs) {
             $dir_list = '<li class="flex items-center gap-2 text-gray-500">
-                            <input type="checkbox" class="checkbox check-all">请勾选确认需要删除的文件夹
-                         </li>';
+                <input type="checkbox" class="checkbox check-all">
+                请勾选确认需要删除的文件夹
+            </li>';
+
             foreach ($dirs as $index => $dir) {
-                $dir = urldecode($dir);
+                $value = htmlspecialchars(urldecode($dir), ENT_QUOTES, 'UTF-8');
                 $dir_list .= <<<HTML
                 <li>
                     <div class="field field-horizontal gap-2">
-                        <input type="checkbox" name="paths[]" value="{$dir}" class="checkbox" id="delete-folder-checkbox-{$index}"/>
-                        <label class="label" for="delete-folder-checkbox-{$index}">{$dir}</label>
+                        <input type="checkbox" name="paths[]" value="{$value}" class="checkbox" id="delete-folder-checkbox-{$index}">
+                        <label class="label" for="delete-folder-checkbox-{$index}">{$value}</label>
                     </div>
                 </li>
                 HTML;
             }
         }
 
+        // 生成文件确认列表
         $file_list = '';
         if ($files) {
-            $file_list = '<li class="text-gray-500 ' . (empty($dirs) ?: 'mt-3') . '">请确认需要删除的文件</li>';
+            $file_list = '<li class="text-gray-500 ' . ($dir_list ? 'mt-3' : '') . '">请确认需要删除的文件</li>';
             foreach ($files as $file) {
-                $file = urldecode($file);
+                $value = htmlspecialchars(urldecode($file), ENT_QUOTES, 'UTF-8');
                 $file_list .= <<<HTML
                 <li>
-                    {$file} <input name="paths[]" type="hidden" value="{$file}"/>
+                    {$value}
+                    <input name="paths[]" type="hidden" value="{$value}">
                 </li>
                 HTML;
             }
         }
 
-
+        // 构建删除确认对话框
         $html = <<<HTML
         <dialog id="DeleteDialog" class="dialog" role="alertdialog" data-sp-static>
-            <form class="dialog-panel"
-                  data-on:submit="@post('/admin/files/delete',{contentType:'form'})">
+            <form class="dialog-panel" data-on:submit="@post('/admin/files/delete',{contentType:'form'})">
                 <div class="dialog-header">
                     <h2 class="dialog-title">确定要删除吗？</h2>
                 </div>
@@ -120,9 +120,21 @@ class Delete
         </dialog>
         HTML;
 
-
         $ds->replace($html, '#DeleteDialog');
         $ds->script("sp.dialog(document.querySelector('#DeleteDialog')).show()");
         $ds->close();
+    }
+
+    // 获取安全的文件绝对路径，限制在 files 目录内
+    private function resolvePath(string $path): string
+    {
+        $base = realpath(public_path('files'));
+        $file = realpath(public_path('files/' . urldecode($path)));
+
+        if (!$base || !$file || !str_starts_with($file, $base . DIRECTORY_SEPARATOR)) {
+            throw new DatastarAlertException("非法文件路径：【{$path}】");
+        }
+
+        return $file;
     }
 }

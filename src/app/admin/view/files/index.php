@@ -4,49 +4,81 @@
 
 <div class="flex h-full">
     <aside class="sidebar-static border-r" style="--sidebar-width:15rem">
-        <div class="sidebar-content">
-
-            <div class="flex pt-4 justify-center gap-4">
+        <header class="sidebar-header">
+            <div class="brand">
+                <span class="brand-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-closed preview-icon"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M2 10h20"/></svg>
+                </span>
+                <span class="brand-name font-bold text-[15px] text-gray-700">文件管理</span>
+            </div>
+            <div class="flex flex-col gap-2">
                 <div>
-                    <button id="create-file-trigger" class="btn btn-outline">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-plus-corner preview-icon"><path d="M16 17h6"/><path d="M19 14v6"/><path d="M22 11.354V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h9.354"/></svg>
+                    <button id="create-trigger" class="btn btn-outline w-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus preview-icon"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
                         新建
                     </button>
-                    <div class="dropdown" data-sp-toggle="#create-file-trigger" data-sp-placement="bottom-center">
-                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/file-dialog')">新建文件夹</button>
-                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/folder-dialog')">新建空文件</button>
+                    <div class="dropdown" data-sp-toggle="#create-trigger" data-sp-placement="bottom-center">
+                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/folder-dialog')">新建文件夹</button>
+                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/file-dialog')">新建空文件</button>
                     </div>
                 </div>
                 <div>
-                    <button class="btn"
-                        data-on:click="@get('/admin/files/upload/dialog')">
+                    <button class="btn w-full"
+                            data-on:click="@get('/admin/files/upload/dialog')">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload preview-icon"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
                         上传文件
                     </button>
                 </div>
             </div>
-
+            <div class="separator mt-3"></div>
+        </header>
+        <div class="sidebar-content">
             <div class="sidebar-group">
                 <nav class="sidebar-menu">
-                    <div class="sidebar-menu-item">
+                    <div class="sidebar-menu-item flex flex-col gap-2">
                         <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query')">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hard-drive preview-icon"><path d="M10 16h.01"/><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M21.946 12.013H2.054"/><path d="M6 16h.01"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folders preview-icon"><path d="M20 5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 1.2.6l.6.8a1.5 1.5 0 0 0 1.2.6z"/><path d="M3 8.268a2 2 0 0 0-1 1.738V19a2 2 0 0 0 2 2h11a2 2 0 0 0 1.732-1"/></svg>
                             <span>全部文件</span>
                         </button>
                         <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent')">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-search preview-icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock-8 preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l-4 2"/></svg>
+                            <span>最近使用</span>
+                        </button>
+                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-up preview-icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>
                             <span>最近上传</span>
+                        </button>
+                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart preview-icon"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>
+                            <span>收藏夹</span>
                         </button>
                     </div>
                 </nav>
             </div>
-
         </div>
+        <footer class="sidebar-footer"
+                data-init="@get('/admin/files/used-space')">
+            <div class="flex p-2 rounded-sm bg-gray-100 text-gray-600">
+                已使用空间：<span id="used-space"></span>
+            </div>
+        </footer>
     </aside>
     <main class="flex h-full flex-1 flex-col overflow-hidden">
 
-        <header class="flex h-16 shrink-0 items-center gap-2 px-4">
-            <nav id="breadcrumb-path"></nav>
+        <header class="flex shrink-0 items-center gap-4 px-4 py-4">
+            <div>
+                <nav id="breadcrumb-path"></nav>
+            </div>
+            <div class="ml-auto">
+                <div class="input-group sidebar-input">
+                    <input class="input" type="search" placeholder="搜索文件..."
+                           data-ref:search
+                           data-on:input__debounce.500ms="$kword=$search.value"/>
+                    <span class="input-group-addon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+                </span>
+                </div>
+            </div>
         </header>
 
         <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">

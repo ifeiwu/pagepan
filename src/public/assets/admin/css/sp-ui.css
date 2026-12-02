@@ -4921,6 +4921,9 @@
       background-color: var(--border);
     }
   }
+  .my-3 {
+    margin-block: calc(var(--spacing) * 3);
+  }
   .my-5 {
     margin-block: calc(var(--spacing) * 5);
   }
@@ -5147,9 +5150,6 @@
   .mt-3 {
     margin-top: calc(var(--spacing) * 3);
   }
-  .mt-5 {
-    margin-top: calc(var(--spacing) * 5);
-  }
   .mt-6 {
     margin-top: calc(var(--spacing) * 6);
   }
@@ -5158,9 +5158,6 @@
   }
   .mt-auto {
     margin-top: auto;
-  }
-  .mb-1 {
-    margin-bottom: var(--spacing);
   }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
@@ -5881,6 +5878,20 @@
       flex-direction: column;
       gap: var(--spacing);
     }
+    .sidebar-footer {
+      display: flex;
+      flex-shrink: 0;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 2);
+    }
+    .sidebar-header {
+      display: flex;
+      flex-shrink: 0;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 2);
+    }
     @layer l1.l2 {
       .carousel-content {
         scrollbar-width: none;
@@ -6491,6 +6502,16 @@
       width: calc(var(--spacing) * 3);
       height: calc(var(--spacing) * 3);
     }
+    .sidebar-input {
+      height: calc(var(--spacing) * 8);
+      width: 100%;
+      background-color: var(--background);
+      --tw-shadow: 0 0 #0000;
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+    .sidebar-input > .input {
+      height: calc(var(--spacing) * 8);
+    }
   }
   .size-2 {
     width: calc(var(--spacing) * 2);
@@ -6499,6 +6520,10 @@
   .size-4 {
     width: calc(var(--spacing) * 4);
     height: calc(var(--spacing) * 4);
+  }
+  .size-8 {
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
   }
   .size-full {
     width: 100%;
@@ -6567,9 +6592,6 @@
   .h-16 {
     height: calc(var(--spacing) * 16);
   }
-  .h-18 {
-    height: calc(var(--spacing) * 18);
-  }
   .h-20 {
     height: calc(var(--spacing) * 20);
   }
@@ -6585,6 +6607,9 @@
   @layer l1 {
     .select-sm {
       height: calc(var(--spacing) * 8);
+    }
+    .sidebar-menu-button-lg {
+      height: calc(var(--spacing) * 12);
     }
   }
   @layer l1.l2 {
@@ -7470,9 +7495,6 @@
   .grid-cols-6 {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .grid-cols-\[250px_1fr\] {
-    grid-template-columns: 250px 1fr;
-  }
   .grid-cols-\[350px_1fr\] {
     grid-template-columns: 350px 1fr;
   }
@@ -7739,6 +7761,15 @@
       overflow: hidden;
       padding: var(--spacing);
       color: var(--foreground);
+    }
+    .brand-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--text-sm);
+      line-height: var(--tw-leading, var(--text-sm--line-height));
+      --tw-font-weight: var(--font-weight-medium);
+      font-weight: var(--font-weight-medium);
     }
   }
   .truncate {
@@ -8255,6 +8286,9 @@
   .bg-slate-300 {
     background-color: var(--color-slate-300);
   }
+  .bg-transparent {
+    background-color: transparent;
+  }
   .bg-white {
     background-color: var(--color-white);
   }
@@ -8510,6 +8544,9 @@
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
   }
+  .py-4 {
+    padding-block: calc(var(--spacing) * 4);
+  }
   .py-5 {
     padding-block: calc(var(--spacing) * 5);
   }
@@ -8525,12 +8562,6 @@
   .pt-4 {
     padding-top: calc(var(--spacing) * 4);
   }
-  .pt-5 {
-    padding-top: calc(var(--spacing) * 5);
-  }
-  .pt-6 {
-    padding-top: calc(var(--spacing) * 6);
-  }
   .pr-2 {
     padding-right: calc(var(--spacing) * 2);
   }
@@ -8539,6 +8570,12 @@
   }
   .pb-1 {
     padding-bottom: var(--spacing);
+  }
+  .pb-3 {
+    padding-bottom: calc(var(--spacing) * 3);
+  }
+  .pb-4 {
+    padding-bottom: calc(var(--spacing) * 4);
   }
   .pb-5 {
     padding-bottom: calc(var(--spacing) * 5);
@@ -8709,6 +8746,9 @@
   }
   .text-\[15px\] {
     font-size: 15px;
+  }
+  .text-\[16px\] {
+    font-size: 16px;
   }
   .text-\[17px\] {
     font-size: 17px;
@@ -9740,9 +9780,6 @@
   }
   :is(.\*\:h-full > *) {
     height: 100%;
-  }
-  :is(.\*\:min-h-0 > *) {
-    min-height: 0px;
   }
   :is(.\*\:grow > *) {
     flex-grow: 1;
