@@ -13,8 +13,8 @@ class Save
         $db = db();
 
         $id = post('id', 'int');
-        $title = post('title', 'text');
-        $table = post('table', 'text');
+        $title = post('title', 'keyword');
+        $table = post('table', 'username');
 
         // 验证必填字段
         if (!$title) {

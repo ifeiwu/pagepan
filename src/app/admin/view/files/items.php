@@ -21,25 +21,23 @@ foreach ($items as $index => $item):
     $mime = $item['mime'] ?? '';
     $mtime = $item['mtime'] ?? 0;
 
-    $relativePath = trim($path . '/' . $name, '/');
-    $fileUrl = implode('/', array_map('rawurlencode', explode('/', $relativePath)));
+    $curPath = trim($path . '/' . $name, '/');
+    $fileUrl = implode('/', array_map('rawurlencode', explode('/', $curPath)));
     $fileUrl2 = '/files/' . $fileUrl;
-    $safePath = e($relativePath);
+    $safePath = e($curPath);
     $safeName = e($name);
-    $safeUrl = e($fileUrl);
+//    $safeUrl = e($fileUrl);
 
     $text = '';
     $click = null;
 
     if ($type === 'dir') {
         $icon = $icons['dir'];
-        $click = '$curdir=\'' . $safePath . '\'';
+        $click = '$curdir=`' . $curPath . '`';
     } elseif (isset($icons[$ext])) {
         $icon = $icons[$ext];
     } elseif (str_starts_with($mime, 'image/')) {
-//        $imageUrl = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'], true) ? $fileUrl2 : $fileUrl2;
-        $icon = '<div style="background-image:url(' . e($fileUrl2) . ')" class="image block size-12 bg-cover bg-center" data-title="查看原图"></div>';
-        $click = "console.log(el)";
+        $icon = '<div style="background-image:url(' . e($fileUrl2) . ')" class="block size-12 bg-contain bg-no-repeat bg-center bg-gray-100" data-title="查看原图"></div>';
     } elseif (str_starts_with($mime, 'video/')) {
         $icon = $icons['video'];
     } elseif (str_starts_with($mime, 'audio/')) {
@@ -50,29 +48,29 @@ foreach ($items as $index => $item):
 
     if ($type !== 'dir') {
         $link = $get_mode === 'choose'
-                ? '<div class="choose-file" uk-tooltip="点击选择文件" data-filename="' . e($fileUrl2) . '">' . $text . '</div>'
+                ? '<div class="choose-file" data-title="点击选择文件" data-filename="' . e($fileUrl2) . '">' . $text . '</div>'
                 : $text;
     }
     ?>
-    <tr id="item-<?= md5($relativePath) ?>" class="table-row **:[.name]:truncate">
+    <tr id="item-<?= md5($curPath) ?>" class="table-row">
         <td class="table-cell">
-            <input type="checkbox" name="paths[]" class="checkbox" value="<?= $safeUrl ?>">
+            <input type="checkbox" name="paths[]" class="checkbox" value="<?= $fileUrl ?>">
         </td>
         <td class="table-cell">
             <?php if ($click): ?>
-                <button type="button" class="flex min-w-0 items-center gap-2" title="<?= $relativePath ?>"
+                <button type="button" class="flex items-center gap-2 w-full min-w-0 text-left" title="<?= $safeName ?>"
                         data-on:click="<?= $click ?>">
                     <div class="shrink-0"><?= $icon ?></div>
-                    <div class="min-w-0 truncate"><?= $safeName ?></div>
+                    <div class="min-w-0 flex-1 truncate"><?= $safeName ?></div>
                 </button>
             <?php else: ?>
-                <div class="flex min-w-0 items-center gap-2" title="<?= $relativePath ?>">
+                <div class="flex items-center gap-2 min-w-0" title="<?= $safeName ?>">
                     <div class="shrink-0"><?= $icon ?></div>
                     <div class="min-w-0 truncate"><?= $safeName ?></div>
                 </div>
             <?php endif; ?>
         </td>
-        <td class="table-cell"><?= $type !== 'dir' ? $size : $size ?></td>
+        <td class="table-cell"><?= $size ?></td>
         <td class="table-cell"><?= $mtime ? date('Y-m-d H:i', $mtime) : '' ?></td>
         <td class="table-cell text-right">
             <button id="dd-item-<?= $index ?>-trigger" class="btn btn-ghost">
@@ -82,17 +80,16 @@ foreach ($items as $index => $item):
                     <circle cx="5" cy="12" r="1"/>
                 </svg>
             </button>
-
             <div class="dropdown" data-sp-toggle="#dd-item-<?= $index ?>-trigger">
                 <?php if ($type !== 'dir'): ?>
                 <button type="button" class="dropdown-item"
                         data-on:click="copyTextToClipboard(`<?= $fileUrl2 ?>`)">复制链接</button>
                 <?php endif;?>
                 <button type="button" class="dropdown-item"
-                        data-on:click="@get('/admin/files/rename/dialog?<?= "curdir=$path&oldname=$name" ?>')">重命名
+                        data-on:click="@get('/admin/files/rename/dialog?<?= "oldname=$name" ?>')">重命名
                 </button>
                 <button type="button" class="dropdown-item text-red-500"
-                        data-on:click="@get('/admin/files/delete/dialog?path=<?= $safeUrl ?>')">删除
+                        data-on:click="@get('/admin/files/delete/dialog?path=<?= $fileUrl ?>')">删除
                 </button>
             </div>
         </td>

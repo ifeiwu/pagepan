@@ -24,7 +24,7 @@ class Menus
             // 统计当前数据源对应的数据记录数量
             $count = $db->table($dataset->table)->where('dataset_id', $id)->count();
 
-            $title = $dataset->title;
+            $title = e($dataset->title);
 
             // 判断当前数据源是否处于选中状态
             $active = $id == $dataset_id ? ' active' : '';

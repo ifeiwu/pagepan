@@ -145,11 +145,11 @@ class Query
             ];
 
             // 图片额外获取宽高信息
-            if (str_starts_with($mime, 'image/')) {
-                $size = @getimagesize($realPath);
-                $item['width'] = $size[0] ?? 0;
-                $item['height'] = $size[1] ?? 0;
-            }
+//            if (str_starts_with($mime, 'image/')) {
+//                $size = @getimagesize($realPath);
+//                $item['width'] = $size[0] ?? 0;
+//                $item['height'] = $size[1] ?? 0;
+//            }
 
             $files[] = $item;
         }
@@ -180,12 +180,9 @@ class Query
             }
 
             // JSON 编码保证路径中的引号等特殊字符不会破坏 Datastar 表达式
-            $expression = '$curdir=' . json_encode($item['path'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+            $expression = '$search.value=$kword="";$curdir=' . json_encode($item['path'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
-            $html .= '<button class="breadcrumb-item" data-on:click="' .
-                e($expression) . '">' .
-                e($item['name']) .
-                '</button>';
+            $html .= '<button class="breadcrumb-item" data-on:click="' . e($expression) . '">' . e($item['name']) . '</button>';
         }
 
         return '<nav id="breadcrumb-path" class="breadcrumb">' . $html . '</nav>';

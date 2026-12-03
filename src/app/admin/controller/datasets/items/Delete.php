@@ -60,8 +60,9 @@ class Delete
 
         $list = '';
         foreach ($items as $index => $item) {
+            $title = e($item->title);
             $list .= <<<HTML
-            <li>{$item->title}<input name="ids[]" type="hidden" value="{$item->id}"/></li>
+            <li>{$title}<input name="ids[]" type="hidden" value="{$item->id}"/></li>
             HTML;
         }
 

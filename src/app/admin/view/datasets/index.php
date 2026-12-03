@@ -30,7 +30,7 @@
                 <div class="flex items-center gap-2">
                     <div>
                         <div class="input-group w-full">
-                            <input type="text" class="input" placeholder="<?= $dataset->title ?>"
+                            <input type="text" class="input" placeholder="<?= e($dataset->title) ?>"
                                    data-ref:search
                                    data-on:input__debounce.500ms="$pagenum=1;$kword=$search.value"/>
                             <span class="input-group-addon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span>
@@ -66,7 +66,7 @@
         <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">
 
             <form id="form-table">
-                <table id="table" class="table table-lg"
+                <table id="table" class="table table-fixed table-lg w-full"
                        data-signals="{dataset_id:0,pagenum:1,perpage:10}"
                        data-indicator="fetching"
                        data-on-signal-patch-filter='{include:/^(dataset_id|kword|perpage|pagenum)$/}'

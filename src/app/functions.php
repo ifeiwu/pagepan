@@ -134,130 +134,133 @@ function json_success(string $message = '', mixed $data = null, ...$params)
     return json(array_merge(['code' => 0, 'message' => $message, 'data' => $data], ...$params));
 }
 
+
 /**
  * 类型转换与数据过滤函数
  *
  * @param mixed $value 要处理的值
- * @param string|callable $type 目标类型或正则表达式
- * @param bool $trim 是否去除首尾空格（默认true）
+ * @param string|callable $type 目标类型、正则表达式或回调
+ * @param bool $trim 是否去除首尾空格（默认 true）
  * @return mixed
  */
 function filter(mixed $value, string|callable $type = '*', bool $trim = true): mixed
 {
-    // 处理数组递归
-//    if (is_array($value)) {
-//        return array_map(fn($v) => filter($v, $type, $trim), $value);
-//    }
-
-    // 处理 null
-    if ($value === null) {
-        return match ($type) {
-            'int', 'float' => 0,
-            'bool' => false,
-            'array' => [],
-            default => null,
-        };
+    // 数组递归处理
+    if (is_array($value)) {
+        return array_map(fn($v) => filter($v, $type, $trim), $value);
     }
 
-    // 如果是可调用对象，执行回调
+    // 自定义回调
     if (is_callable($type)) {
         return $type($value);
     }
 
-    // 预处理：去除首尾空格
+    // 处理 null
+    if ($value === null) {
+        return match ($type) {
+            'int', 'integer', 'number' => 0,
+            'float', 'double' => 0.0,
+            'bool', 'boolean' => false,
+            'string', 'text', 'plain', 'escape', 'html',
+            'filename', 'filepath', 'keyword', 'username',
+            'realname', 'alnum', 'alpha', 'upper', 'lower',
+            'phone', 'ip', 'ipv4', 'ipv6', 'email', 'url' => '',
+            'array' => [],
+            'object' => (object)[],
+            default => null,
+        };
+    }
+
+    // 预处理
     if ($trim && is_string($value)) {
         $value = trim($value);
     }
 
+    $string = is_scalar($value) ? (string)$value : '';
+
     return match ($type) {
+        // 类型转换
         'int', 'integer' => filter_var($value, FILTER_VALIDATE_INT) !== false ? (int)$value : 0,
-
         'float', 'double' => filter_var($value, FILTER_VALIDATE_FLOAT) !== false ? (float)$value : 0.0,
-
         'bool', 'boolean' => filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? false,
-
-        'string' => (string)$value,
-
+        'string' => $string,
         'array' => is_array($value) ? $value : (array)$value,
-
         'object' => is_object($value) ? $value : (object)$value,
 
-        // 仅数字
-        'number' => preg_replace('/[^0-9]/', '', (string)$value),
+        // 数字：仅保留数字
+        'number' => preg_replace('/[^0-9]/', '', $string),
 
         // 字母数字
-        'alnum' => preg_replace('/[^0-9a-zA-Z]/', '', (string)$value),
+        'alnum' => preg_replace('/[^0-9a-zA-Z]/', '', $string),
+
+        // 英文标识：字母、数字、下划线、横线
+        'slug' => preg_replace('/[^A-Za-z0-9_-]/u', '', $string),
 
         // 仅字母
-        'alpha' => preg_replace('/[^A-Za-z]/', '', (string)$value),
+        'alpha' => preg_replace('/[^A-Za-z]/', '', $string),
 
         // 大写字母
-        'upper' => preg_replace('/[^A-Z]/', '', (string)$value),
+        'upper' => preg_replace('/[^A-Z]/', '', $string),
 
         // 小写字母
-        'lower' => preg_replace('/[^a-z]/', '', (string)$value),
+        'lower' => preg_replace('/[^a-z]/', '', $string),
 
-        // HTML 转义（防 XSS）
-        'escape', 'html' => htmlspecialchars((string)$value, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+        // HTML 转义
+        'escape', 'html' => htmlspecialchars($string, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
 
-        // 纯文本（去除所有 HTML）
-        'text', 'plain' => strip_tags((string)$value),
+        // 纯文本：去除 HTML 标签
+        'text', 'plain' => strip_tags($string),
 
-        // 真实性名：中文
-        'realname' => preg_replace('/\p{Han}/u', '', (string)$value),
+        // 中文姓名：仅保留汉字
+        'realname' => preg_replace('/[^\p{Han}]/u', '', $string),
 
         // 用户名：中文、字母、数字、下划线、横线
-        'username' => preg_replace('/[^\p{Han}A-Za-z0-9_-]/u', '', (string)$value),
+        'username' => preg_replace('/[^\p{Han}A-Za-z0-9_-]/u', '', $string),
 
         // 安全文件名
-        'filename' => preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '', (string)$value),
+        'filename' => rtrim(preg_replace('~[<>:"/\\\\|?*\x00-\x1F]~u', '', $string), ' .'),
 
-        // 文件路径（允许斜杠）
-        'filepath' => preg_replace('/[<>:"|?*\x00-\x1f]/', '', (string)$value),
+        // 文件路径：允许斜杠，但不负责路径安全校验
+        'filepath' => preg_replace('~[<>:"|?*\x00-\x1F]~u', '', $string),
 
-        // 搜索关键字（防注入）
-        'keyword' => preg_replace('/[\'";#%*\/()\[\]{}]/', '', strip_tags((string)$value)),
+        // 搜索关键字：去除 HTML 标签及首尾空格
+        'keyword' => trim(strip_tags($string)),
 
-        // URL
-        'url' => filter_var($value, FILTER_SANITIZE_URL),
+        // URL：清理字符，不代表 URL 安全
+        'url' => filter_var($string, FILTER_SANITIZE_URL),
 
-        // Email
-        'email' => filter_var($value, FILTER_SANITIZE_EMAIL),
+        // Email：清理字符，不代表邮箱有效
+        'email' => filter_var($string, FILTER_SANITIZE_EMAIL),
 
-        // 手机号：中国手机号（宽松版：1开头，第二位3-9，共11位）
+        // 中国手机号
         'phone' => (function ($v) {
-            $v = preg_replace('/\D/', '', (string)$v); // 去除所有非数字
+            $v = preg_replace('/\D/', '', $v);
             return preg_match('/^1[3-9]\d{9}$/', $v) ? $v : '';
-        })($value),
+        })($string),
 
         // JSON：验证并解析，失败返回 null
         'json' => (function ($v) {
-            if (!is_string($v) || empty($v)) return null;
+            if ($v === '') {
+                return null;
+            }
+
             $decoded = json_decode($v, true);
             return json_last_error() === JSON_ERROR_NONE ? $decoded : null;
-        })($value),
+        })($string),
 
-        // IP 地址：验证 IPv4/IPv6，返回标准化格式
-        'ip' => (function ($v) {
-            $flags = FILTER_FLAG_IPV4 | FILTER_FLAG_IPV6;
-            $filtered = filter_var($v, FILTER_VALIDATE_IP, $flags);
-            return $filtered !== false ? $filtered : '';
-        })($value),
+        // IP 地址
+        'ip' => filter_var($string, FILTER_VALIDATE_IP) !== false ? $string : '',
 
-        // IPv4 专用
-        'ipv4' => (function ($v) {
-            $filtered = filter_var($v, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4);
-            return $filtered !== false ? $filtered : '';
-        })($value),
+        // IPv4
+        'ipv4' => filter_var($string, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false ? $string : '',
 
-        // IPv6 专用
-        'ipv6' => (function ($v) {
-            $filtered = filter_var($v, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6);
-            return $filtered !== false ? $filtered : '';
-        })($value),
+        // IPv6
+        'ipv6' => filter_var($string, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false ? $string : '',
 
-        // 默认：自定义正则或原样返回
-        default => is_string($type) && str_starts_with($type, '/') ? preg_replace($type, '', (string)$value) : $value,
+        // 自定义正则：匹配部分替换为空
+        default => str_starts_with($type, '/') || str_starts_with($type, '~')
+            ? (preg_replace($type, '', $string) ?? $string)
+            : $value,
     };
 }
 

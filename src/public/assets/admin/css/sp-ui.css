@@ -6518,17 +6518,13 @@
     width: calc(var(--spacing) * 4);
     height: calc(var(--spacing) * 4);
   }
-  .size-6 {
-    width: calc(var(--spacing) * 6);
-    height: calc(var(--spacing) * 6);
-  }
   .size-7 {
     width: calc(var(--spacing) * 7);
     height: calc(var(--spacing) * 7);
   }
-  .size-8 {
-    width: calc(var(--spacing) * 8);
-    height: calc(var(--spacing) * 8);
+  .size-10 {
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
   }
   .size-12 {
     width: calc(var(--spacing) * 12);
@@ -6594,9 +6590,6 @@
   }
   .h-10 {
     height: calc(var(--spacing) * 10);
-  }
-  .h-12 {
-    height: calc(var(--spacing) * 12);
   }
   .h-16 {
     height: calc(var(--spacing) * 16);
@@ -6691,9 +6684,6 @@
   }
   .w-10 {
     width: calc(var(--spacing) * 10);
-  }
-  .w-12 {
-    width: calc(var(--spacing) * 12);
   }
   .w-15 {
     width: calc(var(--spacing) * 15);
@@ -8262,9 +8252,6 @@
   .bg-gray-500 {
     background-color: var(--color-gray-500);
   }
-  .bg-gray-600 {
-    background-color: var(--color-gray-600);
-  }
   .bg-green-50 {
     background-color: var(--color-green-50);
   }
@@ -8300,6 +8287,9 @@
   }
   .bg-slate-300 {
     background-color: var(--color-slate-300);
+  }
+  .bg-transparent {
+    background-color: transparent;
   }
   .bg-white {
     background-color: var(--color-white);
@@ -9869,43 +9859,16 @@
   .has-checked\:text-green-700:has(:checked) {
     color: var(--color-green-700);
   }
-  :is(.\*\*\:data-title\:text-red-500 *)[data-title] {
-    color: var(--color-red-500);
-  }
   .dark\:text-green-300:is(.dark, .dark *) {
     color: var(--color-green-300);
   }
   .dark\:text-orange-300:is(.dark, .dark *) {
     color: var(--color-orange-300);
   }
-  :is(.\*\*\:\[\.name\]\:w-5 *):is(.name) {
-    width: calc(var(--spacing) * 5);
-  }
-  :is(.\*\*\:\[\.name\]\:w-50 *):is(.name) {
-    width: calc(var(--spacing) * 50);
-  }
-  :is(.\*\*\:\[\.name\]\:w-\[50\%\] *):is(.name) {
-    width: 50%;
-  }
-  :is(.\*\*\:\[\.name\]\:w-\[90\%\] *):is(.name) {
-    width: 90%;
-  }
-  :is(.\*\*\:\[\.name\]\:max-w-64 *):is(.name) {
-    max-width: calc(var(--spacing) * 64);
-  }
   :is(.\*\*\:\[\.name\]\:truncate *):is(.name) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  :is(.\*\*\:\[\.name\]\:text-ellipsis *):is(.name) {
-    text-overflow: ellipsis;
-  }
-  :is(.\*\*\:\[\.name\]\:text-red-500 *):is(.name) {
-    color: var(--color-red-500);
-  }
-  :is(.\*\*\:\[\.title\]\:text-red-500 *):is(.title) {
-    color: var(--color-red-500);
   }
   .\[\&\>a\]\:gap-1 > a {
     gap: var(--spacing);

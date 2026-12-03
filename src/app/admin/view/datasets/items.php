@@ -2,8 +2,8 @@
 foreach ($items as $item):
     $id = $item->id;
     $dataset_id = $item->dataset_id;
-    $title = $item->title;
-    $image = $item->image ?? '';
+    $title = e($item->title);
+    $image = e($item->image) ?? '';
 
     if ($image === basename($image)) {
         $image = "/files/dataset/$item->dataset_id/$id/$image";
@@ -16,9 +16,13 @@ foreach ($items as $item):
             <input type="checkbox" name="ids[]" class="checkbox" value="<?= $id ?>">
         </td>
         <td class="table-cell">
-            <div class="flex items-center gap-3">
-                <?= $image ? "<div><img src='$image' class='object-cover h-10 w-10'></div>" : '' ?>
-                <div><?= $title ?></div>
+            <div class="flex items-center gap-2 min-w-0">
+                <?php if ($image): ?>
+                    <div class="shrink-0">
+                        <img src="<?= $image ?>" class="object-cover size-10" />
+                    </div>
+                <?php endif; ?>
+                <div class="min-w-0 truncate"><?= $title ?></div>
             </div>
         </td>
         <td class="table-cell text-[13px]">

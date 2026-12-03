@@ -23,7 +23,7 @@ class Create
                 <div class="dialog-content">
                     <div class="field">
                         <label class="label">目录名称</label>
-                        <input class="input" name="newdir" required/>
+                        <input class="input" name="newdir" maxlength="255" required/>
                     </div>
                 </div>
                 <div class="dialog-footer">
@@ -73,8 +73,8 @@ class Create
 
     public function folder(Request $request): Response
     {
-        $curdir = post('curdir');
-        $newdir = trim(post('newdir'));
+        $curdir = post('curdir', 'filepath');
+        $newdir = post('newdir', 'filepath');
 
         if (!$newdir) {
             throw new DatastarAlertException('无效名称');
@@ -112,8 +112,8 @@ class Create
 
     public function file(Request $request): Response
     {
-        $curdir = post('curdir');
-        $newname = trim(post('newname'));
+        $curdir = post('curdir', 'filepath');
+        $newname = post('newname', 'filename');
 
         // 文件名只能是单个路径段，不允许创建多级文件
         $segments = $this->parsePath($newname);

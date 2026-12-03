@@ -89,7 +89,7 @@
                         data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
                         data-on-signal-patch="@get('/admin/files/query',{filterSignals:{include:/^(curdir|kword)$/}})"
                         data-on:reload="@get('/admin/files/query')"
-                        data-on:curdir="$curdir = evt.detail"
+                        data-on:curdir="$curdir=evt.detail"
                         data-init="$curdir=(new URLSearchParams(window.location.search)).get('curdir') || ''">
                     <thead class="table-header sticky top-0 z-10 bg-white">
                     <tr class="table-row *:font-bold">

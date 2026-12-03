@@ -10,10 +10,9 @@ class Rename
 {
     public function index(Request $request): void
     {
-        $ds = datastar();
-        $curdir = post('curdir', 'html');
-        $oldname = post('oldname', 'html');
-        $newname = post('newname', 'html');
+        $curdir = post('curdir', 'filepath');
+        $oldname = post('oldname', 'filename');
+        $newname = post('newname', 'filename');
 
         if (!$oldname || !$newname || $oldname === $newname || basename($oldname) !== $oldname || basename($newname) !== $newname) {
             throw new DatastarAlertException('无效名称');
@@ -37,6 +36,7 @@ class Rename
             throw new DatastarAlertException('重命名失败：' . $e->getMessage());
         }
 
+        $ds = datastar();
         $ds->event('reload', [], '#table');
         $ds->close();
     }
@@ -44,7 +44,7 @@ class Rename
     public function dialog(): void
     {
         $ds = datastar();
-        $curdir = get('curdir', 'html');
+        $curdir = filter($ds->getSignals('curdir'), 'filepath');
         $oldname = get('oldname', 'html');
 
         $html = <<<HTML
