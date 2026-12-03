@@ -16,9 +16,9 @@ class Query
         $ds = datastar();
         $signals = $ds->getSignals();
 
-        $type = (string) ($signals['type'] ?? '');
-        $curdir = trim(str_replace('\\', '/', (string) ($signals['curdir'] ?? '')), '/');
-        $kword = trim((string) ($signals['kword'] ?? ''));
+        $type = (string)($signals['type'] ?? '');
+        $curdir = trim(str_replace('\\', '/', (string)($signals['curdir'] ?? '')), '/');
+        $kword = trim((string)($signals['kword'] ?? ''));
 
         $root = realpath(public_path($this->root));
         $path = $root ? realpath($root . ($curdir !== '' ? DIRECTORY_SEPARATOR . $curdir : '')) : false;
@@ -183,8 +183,8 @@ class Query
             $expression = '$curdir=' . json_encode($item['path'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
             $html .= '<button class="breadcrumb-item" data-on:click="' .
-                htmlspecialchars($expression, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">' .
-                htmlspecialchars($item['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
+                e($expression) . '">' .
+                e($item['name']) .
                 '</button>';
         }
 

@@ -262,7 +262,7 @@ function filter(mixed $value, string|callable $type = '*', bool $trim = true): m
 }
 
 // 获取类型的文字
-function getTypeText($type)
+function getTypeText($type): string
 {
     $text = '其它';
     switch ($type) {
@@ -295,7 +295,7 @@ function getTypeText($type)
 }
 
 // 获取类型的颜色
-function getTypeColor($type)
+function getTypeColor($type): string
 {
     $color = '#f5fbff';
     switch ($type) {

@@ -11,7 +11,7 @@ class Create
     public function folderDialog(): void
     {
         $ds = datastar();
-        $curdir = htmlspecialchars($ds->getSignals('curdir'), ENT_QUOTES, 'UTF-8');
+        $curdir = e($ds->getSignals('curdir'));
 
         $html = <<<HTML
         <dialog id="CreateFolderDialog" class="dialog" data-sp-static>
@@ -29,7 +29,7 @@ class Create
                 <div class="dialog-footer">
                     <input type="hidden" name="curdir" value="$curdir">
                     <button type="button" class="btn btn-outline" data-sp-dismiss>取消</button>
-                    <button type="submit" class="btn">确认</button>
+                    <button type="submit" class="btn" data-sp-dismiss>确认</button>
                 </div>
             </form>
         </dialog>
@@ -43,7 +43,7 @@ class Create
     public function fileDialog(): void
     {
         $ds = datastar();
-        $curdir = htmlspecialchars($ds->getSignals('curdir'), ENT_QUOTES, 'UTF-8');
+        $curdir = e($ds->getSignals('curdir'));
 
         $html = <<<HTML
         <dialog id="CreateFileDialog" class="dialog" data-sp-static>
@@ -60,7 +60,7 @@ class Create
                 <div class="dialog-footer">
                     <input type="hidden" name="curdir" value="$curdir">
                     <button type="button" class="btn btn-outline" data-sp-dismiss>取消</button>
-                    <button type="submit" class="btn">确认</button>
+                    <button type="submit" class="btn" data-sp-dismiss>确认</button>
                 </div>
             </form>
         </dialog>
@@ -237,7 +237,6 @@ class Create
     {
         $ds = datastar();
         $ds->event('reload', [], '#table');
-        $ds->script("sp.dialog(document.querySelector('#$dialog')).hide()");
         $ds->close();
 
         return response();

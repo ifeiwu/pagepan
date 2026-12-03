@@ -5,13 +5,13 @@
 <div class="flex h-full">
     <aside class="sidebar-static border-r" style="--sidebar-width:15rem">
         <header class="sidebar-header">
-            <div class="brand">
-                <span class="brand-logo">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-closed preview-icon"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M2 10h20"/></svg>
+            <!--<div class="brand">
+                <span class="brand-logo rounded size-7 bg-gray-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-closed preview-icon"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M2 10h20"/></svg>
                 </span>
-                <span class="brand-name font-bold text-[15px] text-gray-700">文件管理</span>
-            </div>
-            <div class="flex flex-col gap-2">
+                <span class="brand-name font-bold text-[14px] text-gray-700">文件管理</span>
+            </div>-->
+            <div class="flex flex-col gap-2 mt-1">
                 <div>
                     <button id="create-trigger" class="btn btn-outline w-full">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus preview-icon"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
@@ -84,7 +84,7 @@
         <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">
 
             <form id="form-table">
-                <table id="table" class="table"
+                <table id="table" class="table table-fixed w-full"
                         data-indicator="fetching"
                         data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
                         data-on-signal-patch="@get('/admin/files/query',{filterSignals:{include:/^(curdir|kword)$/}})"
@@ -128,3 +128,4 @@
 <template id="CreateFolderDialog"></template>
 <template id="CreateFileDialog"></template>
 <template id="DeleteDialog"></template>
+<template id="RenameDialog"></template>

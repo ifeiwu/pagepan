@@ -1,4 +1,3 @@
-
 <?php
 $get_mode = $get_mode ?? '';
 $icons = [
@@ -25,53 +24,76 @@ foreach ($items as $index => $item):
     $relativePath = trim($path . '/' . $name, '/');
     $fileUrl = implode('/', array_map('rawurlencode', explode('/', $relativePath)));
     $fileUrl2 = '/files/' . $fileUrl;
-    $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
-    $safeUrl = htmlspecialchars($fileUrl, ENT_QUOTES, 'UTF-8');
+    $safePath = e($relativePath);
+    $safeName = e($name);
+    $safeUrl = e($fileUrl);
 
     $text = '';
-    $link = '';
+    $click = null;
 
     if ($type === 'dir') {
-        $text = $icons['dir'] . '<span>' . $safeName . '</span>';
-        $link = '<button type="button" data-on:click="$curdir=' . htmlspecialchars(json_encode($relativePath, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8') . '" class="flex items-center gap-2">' . $text . '</button>';
+        $icon = $icons['dir'];
+        $click = '$curdir=\'' . $safePath . '\'';
     } elseif (isset($icons[$ext])) {
-        $text = $icons[$ext] . '<span class="title">' . $safeName . '</span>';
+        $icon = $icons[$ext];
     } elseif (str_starts_with($mime, 'image/')) {
-        $imageUrl = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'], true) ? $fileUrl2 : $fileUrl2;
-        $text = '<a href="' . htmlspecialchars($fileUrl2 . '?' . $mtime, ENT_QUOTES, 'UTF-8') . '" style="background-image:url(&quot;' . htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8') . '&quot;)" class="image block h-12 w-12 bg-cover" uk-tooltip="查看原图"></a><span class="title">' . $safeName . '</span>';
+//        $imageUrl = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'], true) ? $fileUrl2 : $fileUrl2;
+        $icon = '<div style="background-image:url(' . e($fileUrl2) . ')" class="image block size-12 bg-cover bg-center" data-title="查看原图"></div>';
+        $click = "console.log(el)";
     } elseif (str_starts_with($mime, 'video/')) {
-        $text = $icons['video'] . '<span class="title">' . $safeName . '</span>';
+        $icon = $icons['video'];
     } elseif (str_starts_with($mime, 'audio/')) {
-        $text = $icons['audio'] . '<span class="title">' . $safeName . '</span>';
+        $icon = $icons['audio'];
     } else {
-        $text = $icons['file'] . '<span class="title">' . $safeName . '</span>';
+        $icon = $icons['file'];
     }
 
     if ($type !== 'dir') {
         $link = $get_mode === 'choose'
-                ? '<div class="choose-file" uk-tooltip="点击选择文件" data-filename="' . htmlspecialchars($fileUrl2, ENT_QUOTES, 'UTF-8') . '">' . $text . '</div>'
+                ? '<div class="choose-file" uk-tooltip="点击选择文件" data-filename="' . e($fileUrl2) . '">' . $text . '</div>'
                 : $text;
     }
     ?>
-    <tr id="item-<?=md5($relativePath)?>" class="table-row">
+    <tr id="item-<?= md5($relativePath) ?>" class="table-row **:[.name]:truncate">
         <td class="table-cell">
             <input type="checkbox" name="paths[]" class="checkbox" value="<?= $safeUrl ?>">
         </td>
         <td class="table-cell">
-            <div class="flex items-center gap-2" title="<?= $relativePath ?>"><?= $link ?></div>
+            <?php if ($click): ?>
+                <button type="button" class="flex min-w-0 items-center gap-2" title="<?= $relativePath ?>"
+                        data-on:click="<?= $click ?>">
+                    <div class="shrink-0"><?= $icon ?></div>
+                    <div class="min-w-0 truncate"><?= $safeName ?></div>
+                </button>
+            <?php else: ?>
+                <div class="flex min-w-0 items-center gap-2" title="<?= $relativePath ?>">
+                    <div class="shrink-0"><?= $icon ?></div>
+                    <div class="min-w-0 truncate"><?= $safeName ?></div>
+                </div>
+            <?php endif; ?>
         </td>
         <td class="table-cell"><?= $type !== 'dir' ? $size : $size ?></td>
         <td class="table-cell"><?= $mtime ? date('Y-m-d H:i', $mtime) : '' ?></td>
         <td class="table-cell text-right">
-            <button id="dd-item-<?=$index?>-trigger" class="btn btn-ghost">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ellipsis preview-icon"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            <button id="dd-item-<?= $index ?>-trigger" class="btn btn-ghost">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ellipsis preview-icon">
+                    <circle cx="12" cy="12" r="1"/>
+                    <circle cx="19" cy="12" r="1"/>
+                    <circle cx="5" cy="12" r="1"/>
+                </svg>
             </button>
 
-            <div class="dropdown" data-sp-toggle="#dd-item-<?=$index?>-trigger">
-                <button type="button" class="dropdown-item">重命名</button>
-                <button type="button" class="dropdown-item">复制链接</button>
+            <div class="dropdown" data-sp-toggle="#dd-item-<?= $index ?>-trigger">
+                <?php if ($type !== 'dir'): ?>
+                <button type="button" class="dropdown-item"
+                        data-on:click="copyTextToClipboard(`<?= $fileUrl2 ?>`)">复制链接</button>
+                <?php endif;?>
+                <button type="button" class="dropdown-item"
+                        data-on:click="@get('/admin/files/rename/dialog?<?= "curdir=$path&oldname=$name" ?>')">重命名
+                </button>
                 <button type="button" class="dropdown-item text-red-500"
-                        data-on:click="@get('/admin/files/delete/dialog?path=<?=$safeUrl?>')">删除</button>
+                        data-on:click="@get('/admin/files/delete/dialog?path=<?= $safeUrl ?>')">删除
+                </button>
             </div>
         </td>
     </tr>

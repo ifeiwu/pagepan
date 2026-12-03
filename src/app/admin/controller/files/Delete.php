@@ -71,7 +71,7 @@ class Delete
             </li>';
 
             foreach ($dirs as $index => $dir) {
-                $value = htmlspecialchars(urldecode($dir), ENT_QUOTES, 'UTF-8');
+                $value = e(urldecode($dir));
                 $dir_list .= <<<HTML
                 <li>
                     <div class="field field-horizontal gap-2">
@@ -88,7 +88,7 @@ class Delete
         if ($files) {
             $file_list = '<li class="text-gray-500 ' . ($dir_list ? 'mt-3' : '') . '">请确认需要删除的文件</li>';
             foreach ($files as $file) {
-                $value = htmlspecialchars(urldecode($file), ENT_QUOTES, 'UTF-8');
+                $value = e(urldecode($file));
                 $file_list .= <<<HTML
                 <li>
                     {$value}
@@ -125,13 +125,18 @@ class Delete
         $ds->close();
     }
 
-    // 获取安全的文件绝对路径，限制在 files 目录内
+    // 解析真实路径，防止通过 ../ 或符号链接访问 files 目录以外的文件。
     private function resolvePath(string $path): string
     {
         $base = realpath(public_path('files'));
-        $file = realpath(public_path('files/' . urldecode($path)));
 
-        if (!$base || !$file || !str_starts_with($file, $base . DIRECTORY_SEPARATOR)) {
+        if (!$base) {
+            throw new DatastarAlertException('文件目录不存在');
+        }
+
+        $file = realpath($base . DIRECTORY_SEPARATOR . urldecode($path));
+
+        if (!$file || ($file !== $base && !str_starts_with($file, $base . DIRECTORY_SEPARATOR))) {
             throw new DatastarAlertException("非法文件路径：【{$path}】");
         }
 
