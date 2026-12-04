@@ -11,15 +11,15 @@
                 </span>
                 <span class="brand-name font-bold text-[14px] text-gray-700">文件管理</span>
             </div>-->
-            <div class="flex flex-col gap-2 mt-1">
+            <div class="flex flex-col gap-2 pt-1 px-4">
                 <div>
                     <button id="create-trigger" class="btn btn-outline w-full">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus preview-icon"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
                         新建
                     </button>
                     <div class="dropdown" data-sp-toggle="#create-trigger" data-sp-placement="bottom-center">
-                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/folder-dialog')">新建文件夹</button>
-                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/file-dialog')">新建空文件</button>
+                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/folder-dialog')">文件夹</button>
+                        <button class="dropdown-item" data-on:click="@get('/admin/files/create/file-dialog')">空白文件</button>
                     </div>
                 </div>
                 <div>
@@ -40,13 +40,13 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folders preview-icon"><path d="M20 5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 1.2.6l.6.8a1.5 1.5 0 0 0 1.2.6z"/><path d="M3 8.268a2 2 0 0 0-1 1.738V19a2 2 0 0 0 2 2h11a2 2 0 0 0 1.732-1"/></svg>
                             <span>全部文件</span>
                         </button>
-                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent')">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock-8 preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l-4 2"/></svg>
-                            <span>最近使用</span>
-                        </button>
-                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent')">
+                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent-upload')">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-up preview-icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>
                             <span>最近上传</span>
+                        </button>
+                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent-changed')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock-8 preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l-4 2"/></svg>
+                            <span>最近修改</span>
                         </button>
                         <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent')">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart preview-icon"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>

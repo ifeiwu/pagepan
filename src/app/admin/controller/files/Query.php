@@ -191,7 +191,7 @@ class Query
     /**
      * 查询最近 7 天上传的文件
      */
-    public function recent(Request $request): void
+    public function recentUpload(Request $request): void
     {
         $ds = datastar();
         $root = realpath(public_path($this->root));
@@ -213,6 +213,33 @@ class Query
 
         $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
         $ds->element('<nav id="breadcrumb-path" class="breadcrumb"><button class="breadcrumb-item" data-on:click="$curdir=\'\'">最近上传</button></nav>');
+        $ds->signals(['nodata' => !$items])->close();
+    }
+
+    /**
+     * 查询最近修改的 100 个文件
+     */
+    public function recentChanged(Request $request): void
+    {
+        $ds = datastar();
+        $root = realpath(public_path($this->root));
+
+        $items = [];
+
+        if ($root && is_dir($root)) {
+            $finder = Finder::create()
+                ->in($root)
+                ->files()
+                ->sortByChangedTime()
+                ->reverseSorting();
+
+            $items = $this->getFiles($finder, new Filesystem(), 100);
+        }
+
+        $html = $items ? view2()->render('files/items', ['items' => $items]) : '';
+
+        $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
+        $ds->element('<nav id="breadcrumb-path" class="breadcrumb"><button class="breadcrumb-item" data-on:click="$curdir=\'\'">最近修改</button></nav>');
         $ds->signals(['nodata' => !$items])->close();
     }
 }

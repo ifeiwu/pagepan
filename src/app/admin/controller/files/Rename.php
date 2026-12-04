@@ -3,6 +3,7 @@
 namespace app\admin\controller\files;
 
 use app\exception\DatastarAlertException;
+use app\exception\DatastarToastException;
 use support\Request;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -14,7 +15,11 @@ class Rename
         $oldname = post('oldname', 'filename');
         $newname = post('newname', 'filename');
 
-        if (!$oldname || !$newname || $oldname === $newname || basename($oldname) !== $oldname || basename($newname) !== $newname) {
+        if ($oldname === $newname) {
+            throw new DatastarToastException('未重命名');
+        }
+
+        if (!$oldname || !$newname || basename($oldname) !== $oldname || basename($newname) !== $newname) {
             throw new DatastarAlertException('无效名称');
         }
 
@@ -45,7 +50,7 @@ class Rename
     {
         $ds = datastar();
         $curdir = filter($ds->getSignals('curdir'), 'filepath');
-        $oldname = get('oldname', 'html');
+        $oldname = get('oldname', 'filename');
 
         $html = <<<HTML
         <dialog id="RenameDialog" class="dialog" data-sp-static>

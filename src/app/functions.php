@@ -1,5 +1,9 @@
 <?php
 
+use Illuminate\Database\Connection;
+use support\Datastar;
+use support\View2;
+
 function multi_app_path(string $path = ''): string
 {
     return app_path(rtrim(request()->app . DIRECTORY_SEPARATOR . $path, DIRECTORY_SEPARATOR));
@@ -16,8 +20,7 @@ function post($name = null, $type = '*', $default = '')
     if (is_null($name)) {
         return request()->post();
     } else {
-        $value = request()->post($name, $default);
-        return filter($value, $type);
+        return filter(request()->post($name, $default), $type);
     }
 }
 
@@ -27,30 +30,24 @@ function get($name = null, $type = '*', $default = '')
     if (is_null($name)) {
         return request()->get();
     } else {
-        $value = request()->get($name, $default);
-        return filter($value, $type);
+        return filter(request()->get($name, $default), $type);
     }
 }
 
 // 自定义视图
-function view2(): \support\View2
+function view2(): View2
 {
-    return new \support\View2();
+    return new View2();
 }
 
-function db($conn_name = 'default'): \Illuminate\Database\Connection
+function db($conn_name = 'default'): Connection
 {
     return \support\Db::connection($conn_name);
 }
 
-function datastar(array $headers = [])
+function datastar(array $headers = []): Datastar
 {
-    return new \support\Datastar($headers);
-}
-
-function queue($name, $data = [], $delay = 0)
-{
-    \Webman\RedisQueue\Client::send($name, $data, $delay);
+    return new Datastar($headers);
 }
 
 function context($name, $data = null)
@@ -74,7 +71,7 @@ function run_script(string $filename, ...$args): array
         . escapeshellarg($script);
 
     foreach ($args as $arg) {
-        $command .= ' ' . escapeshellarg((string) $arg);
+        $command .= ' ' . escapeshellarg((string)$arg);
     }
 
     if (PHP_OS_FAMILY === 'Windows') {
@@ -93,13 +90,12 @@ function cart()
 }
 
 // 价格格式化
-function price_format($number)
+function price_format($number): string
 {
     $price = number_format($number, 2, '.', ''); // 格式化为最多 2 位小数
     $price = rtrim($price, '0'); // 移除尾部的 0
-    $price = rtrim($price, '.'); // 如果小数部分全部是 0，移除小数点
-
-    return $price;
+    // 如果小数部分全部是 0，移除小数点
+    return rtrim($price, '.');
 }
 
 // JSON 数组编码：默认不编码成 Unicode
@@ -124,12 +120,12 @@ function json_decode2(string $json, ?bool $associative = null, int $depth = 512,
 }
 
 // JSON 响应
-function json_error(string $message = '', array $data = [], ...$params)
+function json_error(string $message = '', array $data = [], ...$params): \support\Response
 {
     return json(array_merge(['code' => 1, 'message' => $message, 'data' => $data], ...$params));
 }
 
-function json_success(string $message = '', mixed $data = null, ...$params)
+function json_success(string $message = '', mixed $data = null, ...$params): \support\Response
 {
     return json(array_merge(['code' => 0, 'message' => $message, 'data' => $data], ...$params));
 }
@@ -220,8 +216,19 @@ function filter(mixed $value, string|callable $type = '*', bool $trim = true): m
         // 安全文件名
         'filename' => rtrim(preg_replace('~[<>:"/\\\\|?*\x00-\x1F]~u', '', $string), ' .'),
 
-        // 文件路径：允许斜杠，但不负责路径安全校验
-        'filepath' => preg_replace('~[<>:"|?*\x00-\x1F]~u', '', $string),
+        // 安全目录路径
+        'filepath' => (function ($v) {
+            $v = str_replace('\\', '/', $v);
+            $parts = [];
+            foreach (explode('/', $v) as $part) {
+                $part = rtrim(preg_replace('~[<>:"|?*\x00-\x1F]~u', '', $part), ' .');
+                if ($part === '' || $part === '.' || $part === '..') {
+                    continue;
+                }
+                $parts[] = $part;
+            }
+            return implode('/', $parts);
+        })($string),
 
         // 搜索关键字：去除 HTML 标签及首尾空格
         'keyword' => trim(strip_tags($string)),

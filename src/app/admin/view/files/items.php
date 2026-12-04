@@ -86,7 +86,7 @@ foreach ($items as $index => $item):
                         data-on:click="copyTextToClipboard(`<?= $fileUrl2 ?>`)">复制链接</button>
                 <?php endif;?>
                 <button type="button" class="dropdown-item"
-                        data-on:click="@get('/admin/files/rename/dialog?<?= "oldname=$name" ?>')">重命名
+                        data-on:click="@get('/admin/files/rename/dialog?<?= "oldname=".rawurlencode($name) ?>')">重命名
                 </button>
                 <button type="button" class="dropdown-item text-red-500"
                         data-on:click="@get('/admin/files/delete/dialog?path=<?= $fileUrl ?>')">删除

@@ -11,7 +11,7 @@ class Create
     public function folderDialog(): void
     {
         $ds = datastar();
-        $curdir = e($ds->getSignals('curdir'));
+        $curdir = filter($ds->getSignals('curdir'), 'filepath');
 
         $html = <<<HTML
         <dialog id="CreateFolderDialog" class="dialog" data-sp-static>
@@ -43,7 +43,7 @@ class Create
     public function fileDialog(): void
     {
         $ds = datastar();
-        $curdir = e($ds->getSignals('curdir'));
+        $curdir = filter($ds->getSignals('curdir'), 'filepath');
 
         $html = <<<HTML
         <dialog id="CreateFileDialog" class="dialog" data-sp-static>

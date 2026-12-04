@@ -6588,9 +6588,6 @@
   .h-8 {
     height: calc(var(--spacing) * 8);
   }
-  .h-10 {
-    height: calc(var(--spacing) * 10);
-  }
   .h-16 {
     height: calc(var(--spacing) * 16);
   }
@@ -8288,9 +8285,6 @@
   .bg-slate-300 {
     background-color: var(--color-slate-300);
   }
-  .bg-transparent {
-    background-color: transparent;
-  }
   .bg-white {
     background-color: var(--color-white);
   }
@@ -8557,6 +8551,9 @@
   }
   .pt-0 {
     padding-top: 0px;
+  }
+  .pt-1 {
+    padding-top: var(--spacing);
   }
   .pt-2 {
     padding-top: calc(var(--spacing) * 2);
@@ -9864,11 +9861,6 @@
   }
   .dark\:text-orange-300:is(.dark, .dark *) {
     color: var(--color-orange-300);
-  }
-  :is(.\*\*\:\[\.name\]\:truncate *):is(.name) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .\[\&\>a\]\:gap-1 > a {
     gap: var(--spacing);

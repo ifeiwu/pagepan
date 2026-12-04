@@ -21,7 +21,7 @@ class DatastarToastException extends LoggingException
     {
         parent::render($request);
 
-        $script = "toast.{$this->level}('{$this->getMessage()}');";
+        $script = "sp.toast.{$this->level}('{$this->getMessage()}', { position: 'top-center' });";
         if ($this->field) {
             $script .= "document.querySelector('[name={$this->field}]').focus();";
         }
