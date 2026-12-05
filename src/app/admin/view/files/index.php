@@ -40,17 +40,21 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folders preview-icon"><path d="M20 5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 1.2.6l.6.8a1.5 1.5 0 0 0 1.2.6z"/><path d="M3 8.268a2 2 0 0 0-1 1.738V19a2 2 0 0 0 2 2h11a2 2 0 0 0 1.732-1"/></svg>
                             <span>全部文件</span>
                         </button>
+                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/images')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-images preview-icon"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></svg>
+                            <span>最近图片</span>
+                        </button>
+                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/videos')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-play preview-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/></svg>
+                            <span>最近视频</span>
+                        </button>
                         <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent-upload')">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-up preview-icon"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>
                             <span>最近上传</span>
                         </button>
-                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent-changed')">
+                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent-modified')">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock-8 preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l-4 2"/></svg>
                             <span>最近修改</span>
-                        </button>
-                        <button class="sidebar-menu-button" data-on:click="@get('/admin/files/query/recent')">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart preview-icon"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>
-                            <span>收藏夹</span>
                         </button>
                     </div>
                 </nav>
@@ -71,7 +75,7 @@
             </div>
             <div class="ml-auto">
                 <div class="input-group sidebar-input">
-                    <input class="input" type="search" placeholder="搜索文件..."
+                    <input class="input" type="search" placeholder="搜索名称或类型"
                            data-ref:search
                            data-on:input__debounce.500ms="$kword=$search.value"/>
                     <span class="input-group-addon">
@@ -81,10 +85,10 @@
             </div>
         </header>
 
-        <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">
+        <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-auto p-4 pt-0">
 
             <form id="form-table">
-                <table id="table" class="table table-fixed w-full"
+                <table id="table" class="table table-auto lg:table-fixed w-full"
                         data-indicator="fetching"
                         data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
                         data-on-signal-patch="@get('/admin/files/query',{filterSignals:{include:/^(curdir|kword)$/}})"
@@ -112,9 +116,25 @@
                         <span class="action-bar-count">0</span> 已选择
                     </div>
                     <div class="separator separator-vertical"></div>
+                    <button type="button" class="btn btn-ghost btn-sm"
+                            data-on:click="@post('/admin/files/copy/dialog',{contentType:'form'})">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download preview-icon"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                        下载
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm"
+                            data-on:click="@post('/admin/files/copy/dialog',{contentType:'form'})">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy preview-icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        复制
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm"
+                            data-on:click="@post('/admin/files/move/dialog',{contentType:'form'})">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-input preview-icon"><path d="M2 13h8"/><path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1"/><path d="m7 16 3-3-3-3"/></svg>
+                        移动
+                    </button>
+                    <div class="separator separator-vertical"></div>
                     <button type="button" class="btn btn-ghost btn-sm text-destructive hover:text-destructive"
                             data-on:click="@post('/admin/files/delete/dialog',{contentType:'form'})">
-                        <svg class="icon-start" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                         删除
                     </button>
                 </div>

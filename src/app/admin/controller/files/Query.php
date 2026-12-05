@@ -2,6 +2,7 @@
 
 namespace app\admin\controller\files;
 
+use app\exception\DatastarAlertException;
 use support\FileSystem as FS;
 use support\Request;
 use Symfony\Component\Filesystem\Filesystem;
@@ -11,6 +12,19 @@ class Query
 {
     private string $root = '/files';
 
+    private const IMAGE_EXTENSIONS = [
+        'png', 'apng', 'jpg', 'jpe', 'jpeg', 'gif', 'bmp',
+        'webp', 'avif', 'ico', 'svg', 'tiff', 'tif',
+    ];
+
+    private const VIDEO_EXTENSIONS = [
+        'mp4', 'm4v', 'mov', 'avi', 'mkv', 'webm',
+        'ogv', '3gp', 'mpeg', 'mpg', 'ts', 'mts', 'm2ts',
+    ];
+
+    /**
+     * 查询当前目录
+     */
     public function index(Request $request): void
     {
         $ds = datastar();
@@ -31,8 +45,8 @@ class Query
         }
 
         $extensions = match ($type) {
-            'image' => ['png', 'apng', 'jpg', 'jpe', 'jpeg', 'gif', 'bmp', 'webp', 'avif', 'ico', 'svg', 'tiff', 'tif'],
-            'media' => ['mp3', 'mp4', 'ogg', 'webm', 'swf', 'wav'],
+            'image' => self::IMAGE_EXTENSIONS,
+            'media' => ['mp3', ...self::VIDEO_EXTENSIONS, 'ogg', 'swf', 'wav'],
             'json' => ['json'],
             default => [],
         };
@@ -56,7 +70,6 @@ class Query
         $finderDir->sortByChangedTime()->reverseSorting();
 
         $filesystem = new Filesystem();
-
         $items = array_merge(
             $this->getDirs($finderDir, $filesystem),
             $this->getFiles($finderFile, $filesystem)
@@ -64,7 +77,7 @@ class Query
 
         $ds->element($this->getBreadcrumbHtml($curdir));
 
-        // 使用 JSON 编码传递路径，避免特殊字符破坏 JavaScript
+        // 更新浏览器地址栏
         $jsPath = json_encode($curdir, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         $ds->script("(function () {
             const url = new URL(window.location.href);
@@ -86,6 +99,98 @@ class Query
     }
 
     /**
+     * 更新目录大小
+     */
+    public function dirSize(): void
+    {
+        $path = get('path');
+        $size = FS::dirSize($this->resolvePath($path));
+
+        datastar()->inner(FS::format($size, 0), '#item-' . md5($path) . '>.size')->close();
+    }
+
+    /**
+     * 查询最近 7 天上传的文件
+     */
+    public function recentUpload(Request $request): void
+    {
+        $this->queryFiles(
+            Finder::create()->date('since 7 days ago'),
+            '最近上传'
+        );
+    }
+
+    /**
+     * 查询最近修改的 100 个文件
+     */
+    public function recentModified(Request $request): void
+    {
+        $this->queryFiles(Finder::create(), '最近修改');
+    }
+
+    /**
+     * 查询所有图片
+     */
+    public function images(Request $request): void
+    {
+        $this->queryMedia(self::IMAGE_EXTENSIONS, '最近图片');
+    }
+
+    /**
+     * 查询所有视频
+     */
+    public function videos(Request $request): void
+    {
+        $this->queryMedia(self::VIDEO_EXTENSIONS, '最近视频');
+    }
+
+    /**
+     * 查询全站文件
+     */
+    private function queryFiles(Finder $finder, string $title): void
+    {
+        $root = realpath(public_path($this->root));
+
+        if ($root && is_dir($root)) {
+            $finder->in($root)
+                ->files()
+                ->sortByModifiedTime()
+                ->reverseSorting();
+
+            $items = $this->getFiles($finder, new Filesystem(), 100);
+        } else {
+            $items = [];
+        }
+
+        $this->renderItems($items, $title);
+    }
+
+    /**
+     * 按扩展名查询全站文件
+     */
+    private function queryMedia(array $extensions, string $title): void
+    {
+        $finder = Finder::create()
+            ->name('/\.(' . implode('|', $extensions) . ')$/i');
+
+        $this->queryFiles($finder, $title);
+    }
+
+    /**
+     * 渲染文件列表和导航
+     */
+    private function renderItems(array $items, string $title): void
+    {
+        $ds = datastar();
+        $html = $items ? view2()->render('files/items', ['items' => $items]) : '';
+
+        $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
+        $ds->element('<nav id="breadcrumb-path" class="breadcrumb"><div class="breadcrumb-item">' . e($title) . '</div></nav>');
+        $ds->script('initTableCheckAll()');
+        $ds->signals(['nodata' => !$items])->close();
+    }
+
+    /**
      * 返回目录列表
      */
     private function getDirs(Finder $finder, Filesystem $filesystem): array
@@ -93,15 +198,11 @@ class Query
         $dirs = [];
 
         foreach ($finder as $dir) {
-            $path = $this->getRelativePath($dir->getPath(), $filesystem);
-            $name = $dir->getFilename();
-            $size = FS::dirSize(public_path("$this->root/$path/$name"));
-
             $dirs[] = [
-                'path' => $path,
-                'name' => $name,
+                'path' => $this->getRelativePath($dir->getPath(), $filesystem),
+                'name' => $dir->getFilename(),
                 'ext' => '',
-                'size' => FS::format($size, 0),
+                'size' => '计算中',
                 'type' => $dir->getType(),
                 'mime' => '',
                 'mtime' => $dir->getMTime(),
@@ -132,26 +233,16 @@ class Query
             if ($limit > 0 && count($files) >= $limit) break;
 
             $realPath = $file->getRealPath() ?: $file->getPathname();
-            $mime = mime_content_type($realPath) ?: '';
 
-            $item = [
+            $files[] = [
                 'path' => $this->getRelativePath($file->getPath(), $filesystem),
                 'name' => $file->getFilename(),
                 'ext' => strtolower($file->getExtension()),
                 'size' => FS::format($file->getSize(), 0),
                 'type' => $file->getType(),
-                'mime' => $mime,
+                'mime' => mime_content_type($realPath) ?: '',
                 'mtime' => $file->getMTime(),
             ];
-
-            // 图片额外获取宽高信息
-//            if (str_starts_with($mime, 'image/')) {
-//                $size = @getimagesize($realPath);
-//                $item['width'] = $size[0] ?? 0;
-//                $item['height'] = $size[1] ?? 0;
-//            }
-
-            $files[] = $item;
         }
 
         return $files;
@@ -162,7 +253,12 @@ class Query
      */
     private function getBreadcrumbHtml(string $curdir): string
     {
-        $breadcrumb = [['name' => '根目录', 'path' => '']];
+        $breadcrumb = [[
+            'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-root preview-icon"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2"/><circle cx="12" cy="13" r="2"/><path d="M12 15v5"/></svg>',
+            'name' => '根目录',
+            'path' => '',
+        ]];
+
         $path = '';
 
         foreach (array_filter(explode('/', $curdir), 'strlen') as $name) {
@@ -180,66 +276,35 @@ class Query
             }
 
             // JSON 编码保证路径中的引号等特殊字符不会破坏 Datastar 表达式
-            $expression = '$search.value=$kword="";$curdir=' . json_encode($item['path'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+            $expression = '$search.value=$kword="";$curdir=' . json_encode(
+                    $item['path'],
+                    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+                );
 
-            $html .= '<button class="breadcrumb-item" data-on:click="' . e($expression) . '">' . e($item['name']) . '</button>';
+            $html .= '<button class="breadcrumb-item" data-on:click="' . e($expression) . '">'
+                . ($item['icon'] ?? '') . e($item['name']) . '</button>';
         }
 
         return '<nav id="breadcrumb-path" class="breadcrumb">' . $html . '</nav>';
     }
 
     /**
-     * 查询最近 7 天上传的文件
+     * 解析真实路径，防止通过 ../ 或符号链接访问 files 目录以外的文件
      */
-    public function recentUpload(Request $request): void
+    private function resolvePath(string $path): string
     {
-        $ds = datastar();
         $root = realpath(public_path($this->root));
-
-        $items = [];
-
-        if ($root && is_dir($root)) {
-            $finder = Finder::create()
-                ->in($root)
-                ->files()
-                ->date('since 7 days ago')
-                ->sortByChangedTime()
-                ->reverseSorting();
-
-            $items = $this->getFiles($finder, new Filesystem(), 100);
+        throw new \Exception('文件目录不存在');
+        if (!$root) {
+            throw new DatastarAlertException('文件目录不存在');
         }
 
-        $html = $items ? view2()->render('files/items', ['items' => $items]) : '';
+        $file = realpath($root . DIRECTORY_SEPARATOR . urldecode($path));
 
-        $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
-        $ds->element('<nav id="breadcrumb-path" class="breadcrumb"><button class="breadcrumb-item" data-on:click="$curdir=\'\'">最近上传</button></nav>');
-        $ds->signals(['nodata' => !$items])->close();
-    }
-
-    /**
-     * 查询最近修改的 100 个文件
-     */
-    public function recentChanged(Request $request): void
-    {
-        $ds = datastar();
-        $root = realpath(public_path($this->root));
-
-        $items = [];
-
-        if ($root && is_dir($root)) {
-            $finder = Finder::create()
-                ->in($root)
-                ->files()
-                ->sortByChangedTime()
-                ->reverseSorting();
-
-            $items = $this->getFiles($finder, new Filesystem(), 100);
+        if (!$file || ($file !== $root && !str_starts_with($file, $root . DIRECTORY_SEPARATOR))) {
+            throw new DatastarAlertException("非法文件路径：【{$path}】");
         }
 
-        $html = $items ? view2()->render('files/items', ['items' => $items]) : '';
-
-        $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
-        $ds->element('<nav id="breadcrumb-path" class="breadcrumb"><button class="breadcrumb-item" data-on:click="$curdir=\'\'">最近修改</button></nav>');
-        $ds->signals(['nodata' => !$items])->close();
+        return $file;
     }
 }

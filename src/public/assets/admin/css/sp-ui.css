@@ -6746,6 +6746,9 @@
   .min-w-2xl {
     min-width: var(--container-2xl);
   }
+  .min-w-xl {
+    min-width: var(--container-xl);
+  }
   @layer l1.l2 {
     .calendar-weekday {
       flex: 1;
@@ -9855,6 +9858,21 @@
   }
   .has-checked\:text-green-700:has(:checked) {
     color: var(--color-green-700);
+  }
+  @media (width >= 48rem) {
+    .md\:table-fixed {
+      table-layout: fixed;
+    }
+  }
+  @media (width >= 64rem) {
+    .lg\:table-fixed {
+      table-layout: fixed;
+    }
+  }
+  @media (width >= 80rem) {
+    .xl\:table-fixed {
+      table-layout: fixed;
+    }
   }
   .dark\:text-green-300:is(.dark, .dark *) {
     color: var(--color-green-300);
