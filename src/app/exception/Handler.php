@@ -35,7 +35,8 @@ class Handler extends ExceptionHandler
         $response = parent::render($request, $exception);
 
         if (str_contains($request->header('accept', ''), 'text/event-stream')) {
-            datastar()->script("alert('{$exception->getMessage()}')")->close();
+            $script = "sp.toast.info('{$exception->getMessage()}', { position: 'top-center' });";
+            datastar()->script($script)->close();
         } elseif ($request->expectsJson()) {
             return json(['code' => 1, 'message' => $exception->getMessage()]);
         } else {

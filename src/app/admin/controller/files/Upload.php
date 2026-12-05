@@ -5,15 +5,8 @@ namespace app\admin\controller\files;
 use support\Request;
 use support\Response;
 
-class Upload
+class Upload extends Base
 {
-    protected string $root;
-
-    public function __construct()
-    {
-        $this->root = public_path('/files');
-    }
-
     public function dialog(Request $request): void
     {
         // 初始化 Datastar 响应
@@ -100,23 +93,5 @@ class Upload
         }
 
         return json(['success' => true]);
-    }
-
-    // 检查文件相对路径是否合法
-    private function validPath(string $path): bool
-    {
-        $path = str_replace('\\', '/', $path);
-
-        return $path !== ''
-            && !str_contains($path, "\0")
-            && !str_starts_with($path, '/')
-            && !preg_match('/^[a-zA-Z]:/', $path)
-            && !preg_match('#(^|/)(\.|\.\.)(/|$)#', $path);
-    }
-
-    // 获取安全的目标路径
-    private function targetPath(string $path): string
-    {
-        return $this->root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path);
     }
 }

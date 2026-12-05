@@ -2,16 +2,22 @@
 
 namespace app\admin\controller\files;
 
-use app\exception\DatastarAlertException;
+use app\exception\DatastarToastException;
 use support\Request;
 use support\Response;
 
-class Create
+class Create extends Base
 {
+    /**
+     * 创建文件夹对话框
+     */
     public function folderDialog(): void
     {
         $ds = datastar();
-        $curdir = filter($ds->getSignals('curdir'), 'filepath');
+        $curdir = (string) filter($ds->getSignals('curdir'), 'filepath');
+
+        // 验证当前目录
+        $this->currentDirectory($curdir);
 
         $html = <<<HTML
         <dialog id="CreateFolderDialog" class="dialog" data-sp-static>
@@ -27,7 +33,7 @@ class Create
                     </div>
                 </div>
                 <div class="dialog-footer">
-                    <input type="hidden" name="curdir" value="$curdir">
+                    <input type="hidden" name="curdir" value="{$curdir}">
                     <button type="button" class="btn btn-outline" data-sp-dismiss>取消</button>
                     <button type="submit" class="btn" data-sp-dismiss>确认</button>
                 </div>
@@ -40,10 +46,15 @@ class Create
         $ds->close();
     }
 
+    /**
+     * 创建文件对话框
+     */
     public function fileDialog(): void
     {
         $ds = datastar();
-        $curdir = filter($ds->getSignals('curdir'), 'filepath');
+        $curdir = (string) filter($ds->getSignals('curdir'), 'filepath');
+
+        $this->currentDirectory($curdir);
 
         $html = <<<HTML
         <dialog id="CreateFileDialog" class="dialog" data-sp-static>
@@ -54,11 +65,11 @@ class Create
                 <div class="dialog-content">
                     <div class="field">
                         <label class="label">文件名称</label>
-                        <input class="input" name="newname" required/>
+                        <input class="input" name="newname" maxlength="255" required/>
                     </div>
                 </div>
                 <div class="dialog-footer">
-                    <input type="hidden" name="curdir" value="$curdir">
+                    <input type="hidden" name="curdir" value="{$curdir}">
                     <button type="button" class="btn btn-outline" data-sp-dismiss>取消</button>
                     <button type="submit" class="btn" data-sp-dismiss>确认</button>
                 </div>
@@ -71,169 +82,104 @@ class Create
         $ds->close();
     }
 
+    /**
+     * 创建文件夹，支持多级目录
+     */
     public function folder(Request $request): Response
     {
         $curdir = post('curdir', 'filepath');
         $newdir = post('newdir', 'filepath');
 
-        if (!$newdir) {
-            throw new DatastarAlertException('无效名称');
+        if (!is_string($curdir) || !is_string($newdir) || !$this->validPath($newdir)) {
+            throw new DatastarToastException('无效目录名称');
         }
 
-        $segments = $this->parsePath($newdir);
-        $path = $this->resolveDirectory($curdir);
+        $target = $this->targetPath($curdir === '' ? $newdir : "$curdir/$newdir");
 
-        // 逐级创建目录，并检查每一级是否存在符号链接
-        foreach ($segments as $i => $segment) {
-            $path .= DIRECTORY_SEPARATOR . $segment;
-
-            if (is_link($path)) {
-                throw new DatastarAlertException('不允许通过符号链接创建目录');
-            }
-
-            if (file_exists($path)) {
-                if (!is_dir($path) || $i === array_key_last($segments)) {
-                    throw new DatastarAlertException("【{$newdir}】文件夹已存在");
-                }
-
-                $this->assertInsideRoot($path);
-                continue;
-            }
-
-            if (!mkdir($path, 0775)) {
-                throw new DatastarAlertException('创建文件夹失败');
-            }
-
-            $this->assertInsideRoot($path);
+        // 最终目录不能已经存在
+        if (file_exists($target)) {
+            throw new DatastarToastException("【{$newdir}】文件夹已存在");
         }
 
-        return $this->success('CreateFolderDialog');
+        // 递归创建目录，允许中间目录已经存在
+        if (!mkdir($target, 0775, true) && !is_dir($target)) {
+            throw new DatastarToastException('创建文件夹失败');
+        }
+
+        // 再次验证创建后的真实路径
+        $relative = $curdir === '' ? $newdir : "$curdir/$newdir";
+        $created = $this->resolvePath($relative);
+
+        if (!is_dir($created)) {
+            throw new DatastarToastException('创建文件夹失败');
+        }
+
+        return $this->success();
     }
 
+    /**
+     * 创建空白文件
+     */
     public function file(Request $request): Response
     {
         $curdir = post('curdir', 'filepath');
         $newname = post('newname', 'filename');
 
-        // 文件名只能是单个路径段，不允许创建多级文件
-        $segments = $this->parsePath($newname);
-
-        if (count($segments) !== 1) {
-            throw new DatastarAlertException('无效文件名');
+        if (!is_string($curdir) || !is_string($newname) || !$this->validPath($newname)) {
+            throw new DatastarToastException('无效文件名');
         }
 
-        $path = $this->resolveDirectory($curdir) . DIRECTORY_SEPARATOR . $segments[0];
-
-        if (file_exists($path) || is_link($path)) {
-            throw new DatastarAlertException("【{$newname}】文件已存在");
+        // 文件名只能是单个路径段
+        if (str_contains($newname, '/')) {
+            throw new DatastarToastException('无效文件名');
         }
 
-        // x 模式以独占方式创建，避免覆盖已有文件
+        $path = $this->targetPath($curdir === '' ? $newname : "$curdir/$newname");
+
+        // x 模式以独占方式创建，不会覆盖已有文件
         $file = @fopen($path, 'x');
 
         if ($file === false) {
-            throw new DatastarAlertException('创建文件失败');
+            throw new DatastarToastException('文件已存在或创建失败');
         }
 
         fclose($file);
 
-        return $this->success('CreateFileDialog');
+        return $this->success();
     }
 
     /**
-     * 获取 files 根目录
+     * 验证当前目录并返回真实路径
      */
-    private function rootPath(): string
+    private function currentDirectory(string $curdir): void
     {
-        $root = realpath(public_path('files'));
+        $curdir = str_replace('\\', '/', $curdir);
+        $curdir = rtrim($curdir, '/');
 
-        if ($root === false || !is_dir($root)) {
-            throw new DatastarAlertException('文件目录不存在');
+        if (!$this->validPath($curdir, true)) {
+            throw new DatastarToastException('当前目录路径无效');
         }
-
-        return $root;
-    }
-
-    /**
-     * 解析相对路径，拒绝绝对路径和非法路径段
-     */
-    private function parsePath(string $path): array
-    {
-        if ($path === '' || str_contains($path, "\0")) {
-            throw new DatastarAlertException('无效路径');
-        }
-
-        // 统一 Windows 和 Unix 路径分隔符
-        $path = str_replace('\\', '/', $path);
-
-        if (str_starts_with($path, '/')) {
-            throw new DatastarAlertException('不允许使用绝对路径');
-        }
-
-        $segments = explode('/', $path);
-
-        foreach ($segments as $segment) {
-            if ($segment === '' || $segment === '.' || $segment === '..'
-                || preg_match('/[<>:"|?*\x00-\x1F]/', $segment)) {
-                throw new DatastarAlertException('包含非法路径名称');
-            }
-        }
-
-        return $segments;
-    }
-
-    /**
-     * 验证当前目录，并确保所有路径均位于 files 根目录内
-     */
-    private function resolveDirectory(string $curdir): string
-    {
-        $root = $this->rootPath();
-        $path = $root;
 
         if ($curdir === '') {
-            return $root;
+            return;
         }
 
-        foreach ($this->parsePath($curdir) as $segment) {
-            $path .= DIRECTORY_SEPARATOR . $segment;
-
-            if (is_link($path) || !is_dir($path)) {
-                throw new DatastarAlertException('目录不存在或路径无效');
-            }
-
-            $this->assertInsideRoot($path);
+        try {
+            $path = $this->resolvePath($curdir);
+        } catch (\Throwable $e) {
+            throw new DatastarToastException('当前目录不存在或路径无效');
         }
 
-        return $path;
+        if (!is_dir($path)) {
+            throw new DatastarToastException('当前目录不存在');
+        }
+
     }
 
     /**
-     * 检查真实路径是否仍在 files 根目录内
+     * 创建成功后刷新列表
      */
-    private function assertInsideRoot(string $path): void
-    {
-        $root = $this->rootPath();
-        $real = realpath($path);
-
-        if ($real === false) {
-            throw new DatastarAlertException('路径无效');
-        }
-
-        $prefix = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-
-        $valid = DIRECTORY_SEPARATOR === '\\'
-            ? strncasecmp($real, $prefix, strlen($prefix)) === 0
-            : str_starts_with($real, $prefix);
-
-        if (!$valid && $real !== $root) {
-            throw new DatastarAlertException('非法访问路径');
-        }
-    }
-
-    /**
-     * 创建成功后刷新列表并关闭对话框
-     */
-    private function success(string $dialog): Response
+    private function success(): Response
     {
         $ds = datastar();
         $ds->event('reload', [], '#table');

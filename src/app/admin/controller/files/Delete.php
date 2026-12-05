@@ -2,77 +2,98 @@
 
 namespace app\admin\controller\files;
 
-use app\exception\DatastarAlertException;
+use app\exception\DatastarToastException;
 use support\FileSystem;
 use support\Request;
 
-class Delete
+class Delete extends Base
 {
+    /**
+     * 执行删除
+     */
     public function index(Request $request): void
     {
         $ds = datastar();
-        $paths = post('paths') ?: [];
+        $paths = $this->normalizePaths(post('paths'));
 
         if (!$paths) {
-            $ds->script("sp.toast.info('未选择任何文件或文件夹', {position:'top-center'})")->close();
-            return;
+            throw new DatastarToastException('未选择任何文件或文件夹');
         }
 
         foreach ($paths as $path) {
-            $file_path = $this->resolvePath($path);
+            try {
+                $file = $this->resolvePath($path);
+                $isDir = is_dir($file);
 
-            // 删除文件或文件夹
-            $result = is_file($file_path)
-                ? unlink($file_path)
-                : (is_dir($file_path) && FileSystem::rrmdir($file_path));
+                // 只允许删除普通文件和目录
+                $result = is_file($file)
+                    ? unlink($file)
+                    : ($isDir ? FileSystem::rrmdir($file) : false);
 
-            if (!$result) {
-                $type = is_dir($file_path) ? '文件夹' : '文件';
-                throw new DatastarAlertException("【{$path}】删除{$type}失败");
+                if (!$result) {
+                    throw new DatastarToastException('删除失败');
+                }
+            } catch (\Throwable $e) {
+                throw new \RuntimeException("【{$path}】删除失败：" . $e->getMessage());
             }
 
             $ds->remove('#item-' . md5($path));
         }
 
-        $ds->script('initTableCheckAll()');
-        $ds->close();
+        $ds->script('initTableCheckAll()')->close();
     }
 
+    /**
+     * 删除确认弹窗
+     */
     public function dialog(): void
     {
         $ds = datastar();
         $path = get('path');
 
         // 优先处理单个文件，否则获取批量选择的路径
-        $paths = $path ? [$path] : (post('paths') ?: []);
+        $paths = $this->normalizePaths(
+            is_string($path) && $path !== '' ? [$path] : post('paths')
+        );
 
         if (!$paths) {
-            $ds->script("sp.toast.info('未选择任何文件或文件夹', {position:'top-center'})")->close();
-            return;
+            throw new DatastarToastException('未选择任何文件或文件夹');
         }
 
         $dirs = $files = [];
 
         foreach ($paths as $path) {
-            $file_path = $this->resolvePath($path);
-            if (is_file($file_path)) {
+            try {
+                $file = $this->resolvePath($path);
+            } catch (\Throwable $e) {
+                throw new \RuntimeException('文件或文件夹不存在或路径无效');
+            }
+
+            if (is_file($file)) {
                 $files[] = $path;
-            } elseif (is_dir($file_path)) {
+            } elseif (is_dir($file)) {
                 $dirs[] = $path;
             }
         }
 
-        // 生成文件夹确认列表
-        $dir_list = '';
+        if (!$dirs && !$files) {
+            throw new DatastarToastException('没有可删除的文件或文件夹');
+            return;
+        }
+
+        // 文件夹需要手动勾选确认
+        $dirList = '';
+
         if ($dirs) {
-            $dir_list = '<li class="flex items-center gap-2 text-gray-500">
+            $dirList = '<li class="flex items-center gap-2 text-gray-500">
                 <input type="checkbox" class="checkbox check-all">
                 请勾选确认需要删除的文件夹
             </li>';
 
             foreach ($dirs as $index => $dir) {
-                $value = e(urldecode($dir));
-                $dir_list .= <<<HTML
+                $value = e($dir);
+
+                $dirList .= <<<HTML
                 <li>
                     <div class="field field-horizontal gap-2">
                         <input type="checkbox" name="paths[]" value="{$value}" class="checkbox" id="delete-folder-checkbox-{$index}">
@@ -83,13 +104,16 @@ class Delete
             }
         }
 
-        // 生成文件确认列表
-        $file_list = '';
+        // 普通文件默认加入删除列表
+        $fileList = '';
+
         if ($files) {
-            $file_list = '<li class="text-gray-500 ' . ($dir_list ? 'mt-3' : '') . '">请确认需要删除的文件</li>';
+            $fileList = '<li class="text-gray-500 ' . ($dirList ? 'mt-3' : '') . '">请确认需要删除的文件</li>';
+
             foreach ($files as $file) {
-                $value = e(urldecode($file));
-                $file_list .= <<<HTML
+                $value = e($file);
+
+                $fileList .= <<<HTML
                 <li>
                     {$value}
                     <input name="paths[]" type="hidden" value="{$value}">
@@ -107,8 +131,8 @@ class Delete
                 </div>
                 <div class="dialog-content scrollbar-sm max-h-[50vh] overflow-y-auto">
                     <ul class="flex flex-col gap-1">
-                        {$dir_list}
-                        {$file_list}
+                        {$dirList}
+                        {$fileList}
                     </ul>
                 </div>
                 <div class="dialog-footer">
@@ -125,21 +149,47 @@ class Delete
         $ds->close();
     }
 
-    // 解析真实路径，防止通过 ../ 或符号链接访问 files 目录以外的文件。
-    private function resolvePath(string $path): string
+    /**
+     * 整理并验证待处理的相对路径
+     */
+    private function normalizePaths(mixed $paths): array
     {
-        $base = realpath(public_path('files'));
-
-        if (!$base) {
-            throw new DatastarAlertException('文件目录不存在');
+        if (!is_array($paths)) {
+            return [];
         }
 
-        $file = realpath($base . DIRECTORY_SEPARATOR . urldecode($path));
+        $result = [];
 
-        if (!$file || ($file !== $base && !str_starts_with($file, $base . DIRECTORY_SEPARATOR))) {
-            throw new DatastarAlertException("非法文件路径：【{$path}】");
+        foreach ($paths as $path) {
+            if (!is_string($path)) {
+                throw new DatastarToastException('文件路径不合法');
+            }
+
+            $path = $this->normalizePath($path);
+
+            if (!$this->validPath($path)) {
+                throw new DatastarToastException('文件路径不合法');
+            }
+
+            $result[] = $path;
         }
 
-        return $file;
+        // 去重，并优先处理父目录，避免重复删除子文件
+        $result = array_values(array_unique($result));
+        usort($result, fn($a, $b) => substr_count($a, '/') <=> substr_count($b, '/'));
+
+        $filtered = [];
+
+        foreach ($result as $path) {
+            foreach ($filtered as $parent) {
+                if (str_starts_with($path, rtrim($parent, '/') . '/')) {
+                    continue 2;
+                }
+            }
+
+            $filtered[] = $path;
+        }
+
+        return $filtered;
     }
 }

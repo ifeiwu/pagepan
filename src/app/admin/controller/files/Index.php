@@ -22,7 +22,7 @@ class Index
         return $view->display('files/index');
     }
 
-    public function usedSpace(Request $request): Response
+    public function usedSpace(Request $request): void
     {
         $ds = datastar();
 

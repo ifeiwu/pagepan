@@ -2,16 +2,14 @@
 
 namespace app\admin\controller\files;
 
-use app\exception\DatastarAlertException;
+use app\exception\DatastarToastException;
 use support\FileSystem as FS;
 use support\Request;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 
-class Query
+class Query extends Base
 {
-    private string $root = '/files';
-
     private const IMAGE_EXTENSIONS = [
         'png', 'apng', 'jpg', 'jpe', 'jpeg', 'gif', 'bmp',
         'webp', 'avif', 'ico', 'svg', 'tiff', 'tif',
@@ -30,15 +28,26 @@ class Query
         $ds = datastar();
         $signals = $ds->getSignals();
 
-        $type = (string)($signals['type'] ?? '');
-        $curdir = trim(str_replace('\\', '/', (string)($signals['curdir'] ?? '')), '/');
-        $kword = trim((string)($signals['kword'] ?? ''));
+        $type = $signals['type'] ?? '';
+        $curdir = $signals['curdir'] ?? '';
+        $kword = trim((string) ($signals['kword'] ?? ''));
 
-        $root = realpath(public_path($this->root));
-        $path = $root ? realpath($root . ($curdir !== '' ? DIRECTORY_SEPARATOR . $curdir : '')) : false;
+        if (!is_string($type) || !is_string($curdir)) {
+            $ds->inner('', '#table>tbody');
+            $ds->signals(['nodata' => true])->close();
+            return;
+        }
 
-        // 校验真实路径，防止 ../ 和符号链接访问根目录以外的位置
-        if (!$root || !$path || !is_dir($path) || ($path !== $root && !str_starts_with($path, $root . DIRECTORY_SEPARATOR))) {
+        $curdir = trim(str_replace('\\', '/', $curdir), '/');
+
+        // 解析当前目录，验证路径及符号链接
+        try {
+            $path = $curdir === '' ? $this->root : $this->resolvePath($curdir);
+
+            if (!is_dir($path)) {
+                throw new DatastarToastException('目录不存在');
+            }
+        } catch (\Throwable $e) {
             $ds->inner('', '#table>tbody');
             $ds->signals(['nodata' => true])->close();
             return;
@@ -54,9 +63,12 @@ class Query
         $finderFile = Finder::create()->in($path)->files();
         $finderDir = Finder::create()->in($path)->directories();
 
+        // 有关键词时递归搜索当前目录，否则只显示当前层级
         if ($kword !== '') {
-            $finderFile->name("*{$kword}*");
-            $finderDir->name("*{$kword}*");
+            $filter = static fn($item) => mb_stripos($item->getFilename(), $kword) !== false;
+
+            $finderFile->filter($filter);
+            $finderDir->filter($filter);
         } else {
             $finderFile->depth('== 0');
             $finderDir->depth('== 0');
@@ -66,10 +78,12 @@ class Query
             $finderFile->name('/\.(' . implode('|', $extensions) . ')$/i');
         }
 
-        $finderFile->sortByChangedTime()->reverseSorting();
-        $finderDir->sortByChangedTime()->reverseSorting();
+        $finderFile->sortByModifiedTime()->reverseSorting();
+        $finderDir->sortByModifiedTime()->reverseSorting();
 
         $filesystem = new Filesystem();
+
+        // 文件夹始终排在文件前面
         $items = array_merge(
             $this->getDirs($finderDir, $filesystem),
             $this->getFiles($finderFile, $filesystem)
@@ -79,23 +93,15 @@ class Query
 
         // 更新浏览器地址栏
         $jsPath = json_encode($curdir, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+
         $ds->script("(function () {
             const url = new URL(window.location.href);
             url.searchParams.set('curdir', {$jsPath});
             history.pushState({}, '', url);
         })();");
 
-        if (!$items) {
-            $ds->inner('', '#table>tbody');
-            $ds->signals(['nodata' => true])->close();
-            return;
-        }
-
-        $html = view2()->render('files/items', ['items' => $items]);
-
-        $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
-        $ds->script('initTableCheckAll()');
-        $ds->signals(['nodata' => false])->close();
+        $this->renderTable($items, $ds);
+        $ds->close();
     }
 
     /**
@@ -104,9 +110,13 @@ class Query
     public function dirSize(): void
     {
         $path = get('path');
-        $size = FS::dirSize($this->resolvePath($path));
 
-        datastar()->inner(FS::format($size, 0), '#item-' . md5($path) . '>.size')->close();
+        try {
+            $size = FS::dirSize($this->resolvePath($path));
+            datastar()->inner(FS::format($size, 0), '#item-' . md5($path) . '>.size')->close();
+        } catch (\Throwable $e) {
+            datastar()->close();
+        }
     }
 
     /**
@@ -121,7 +131,7 @@ class Query
     }
 
     /**
-     * 查询最近修改的 100 个文件
+     * 查询最近修改的文件
      */
     public function recentModified(Request $request): void
     {
@@ -149,18 +159,12 @@ class Query
      */
     private function queryFiles(Finder $finder, string $title): void
     {
-        $root = realpath(public_path($this->root));
+        $finder->in($this->root)
+            ->files()
+            ->sortByModifiedTime()
+            ->reverseSorting();
 
-        if ($root && is_dir($root)) {
-            $finder->in($root)
-                ->files()
-                ->sortByModifiedTime()
-                ->reverseSorting();
-
-            $items = $this->getFiles($finder, new Filesystem(), 100);
-        } else {
-            $items = [];
-        }
+        $items = $this->getFiles($finder, new Filesystem(), 100);
 
         $this->renderItems($items, $title);
     }
@@ -177,17 +181,30 @@ class Query
     }
 
     /**
-     * 渲染文件列表和导航
+     * 渲染文件列表
      */
     private function renderItems(array $items, string $title): void
     {
         $ds = datastar();
+
+        $ds->element(
+            '<nav id="breadcrumb-path" class="breadcrumb"><div class="breadcrumb-item">' . e($title) . '</div></nav>'
+        );
+
+        $this->renderTable($items, $ds);
+        $ds->close();
+    }
+
+    /**
+     * 更新文件列表及状态
+     */
+    private function renderTable(array $items, $ds): void
+    {
         $html = $items ? view2()->render('files/items', ['items' => $items]) : '';
 
         $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
-        $ds->element('<nav id="breadcrumb-path" class="breadcrumb"><div class="breadcrumb-item">' . e($title) . '</div></nav>');
         $ds->script('initTableCheckAll()');
-        $ds->signals(['nodata' => !$items])->close();
+        $ds->signals(['nodata' => !$items]);
     }
 
     /**
@@ -198,6 +215,17 @@ class Query
         $dirs = [];
 
         foreach ($finder as $dir) {
+            // 不允许将符号链接作为普通目录展示
+            if (is_link($dir->getPathname())) {
+                continue;
+            }
+
+            $realPath = $dir->getRealPath();
+
+            if (!$realPath || !$this->isInsideRoot($realPath)) {
+                continue;
+            }
+
             $dirs[] = [
                 'path' => $this->getRelativePath($dir->getPath(), $filesystem),
                 'name' => $dir->getFilename(),
@@ -217,7 +245,7 @@ class Query
      */
     private function getRelativePath(string $path, Filesystem $filesystem): string
     {
-        $path = $filesystem->makePathRelative($path, public_path($this->root));
+        $path = $filesystem->makePathRelative($path, $this->root);
 
         return $path === './' ? '' : rtrim($path, '/');
     }
@@ -230,9 +258,20 @@ class Query
         $files = [];
 
         foreach ($finder as $file) {
-            if ($limit > 0 && count($files) >= $limit) break;
+            if ($limit > 0 && count($files) >= $limit) {
+                break;
+            }
 
-            $realPath = $file->getRealPath() ?: $file->getPathname();
+            // 排除符号链接及根目录之外的文件
+            if (is_link($file->getPathname())) {
+                continue;
+            }
+
+            $realPath = $file->getRealPath();
+
+            if (!$realPath || !$this->isInsideRoot($realPath)) {
+                continue;
+            }
 
             $files[] = [
                 'path' => $this->getRelativePath($file->getPath(), $filesystem),
@@ -275,7 +314,7 @@ class Query
                 </span>';
             }
 
-            // JSON 编码保证路径中的引号等特殊字符不会破坏 Datastar 表达式
+            // JSON 编码防止路径中的特殊字符破坏 Datastar 表达式
             $expression = '$search.value=$kword="";$curdir=' . json_encode(
                     $item['path'],
                     JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
@@ -286,25 +325,5 @@ class Query
         }
 
         return '<nav id="breadcrumb-path" class="breadcrumb">' . $html . '</nav>';
-    }
-
-    /**
-     * 解析真实路径，防止通过 ../ 或符号链接访问 files 目录以外的文件
-     */
-    private function resolvePath(string $path): string
-    {
-        $root = realpath(public_path($this->root));
-        throw new \Exception('文件目录不存在');
-        if (!$root) {
-            throw new DatastarAlertException('文件目录不存在');
-        }
-
-        $file = realpath($root . DIRECTORY_SEPARATOR . urldecode($path));
-
-        if (!$file || ($file !== $root && !str_starts_with($file, $root . DIRECTORY_SEPARATOR))) {
-            throw new DatastarAlertException("非法文件路径：【{$path}】");
-        }
-
-        return $file;
     }
 }
