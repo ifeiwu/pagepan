@@ -1,4 +1,9 @@
-<?php $this->layout('admin');?>
+<?php
+$get_mode = get('mode') ?? '';
+$get_type = get('type') ?? '';
+
+$this->layout($get_mode === 'choose' ? 'iframe' : 'admin');
+?>
 
 <script src="/assets/admin/js/files.js"></script>
 
@@ -90,8 +95,9 @@
             <form id="form-table">
                 <table id="table" class="table table-auto lg:table-fixed w-full"
                         data-indicator="fetching"
+                        data-signals="{mode:'<?= $get_mode ?>',type:'<?= $get_type ?>'}"
                         data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
-                        data-on-signal-patch="@get('/admin/files/query',{filterSignals:{include:/^(curdir|kword)$/}})"
+                        data-on-signal-patch="@get('/admin/files/query')"
                         data-on:reload="@get('/admin/files/query')"
                         data-on:curdir="$curdir=evt.detail"
                         data-init="$curdir=(new URLSearchParams(window.location.search)).get('curdir') || ''">

@@ -2,7 +2,7 @@
 
 namespace app\admin\controller\datasets\items;
 
-use app\exception\DatastarAlertException;
+use app\exception\DatastarToastException;
 use support\Request;
 
 class Update
@@ -18,7 +18,7 @@ class Update
 
         $dataset = $db->table('dataset')->where('id', $row['dataset_id'])->first();
         if (!$dataset) {
-            throw new DatastarAlertException('无效数据源');
+            throw new DatastarToastException('无效数据源');
         }
 
         if ($db->table($dataset->table)->exists()) {
@@ -50,7 +50,7 @@ class Update
 
         $dataset = $db->table('dataset')->where('id', $dataset_id)->first();
         if (!$dataset) {
-            throw new DatastarAlertException('无效数据源');
+            throw new DatastarToastException('无效数据源');
         }
 
         $row = [

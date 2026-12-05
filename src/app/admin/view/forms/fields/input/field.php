@@ -3,7 +3,7 @@ echo '<input
         class="input"
         type="' . $type . '"
         name="' . $name . '"
-        value="' . $value . '"
+        value="' . e($value) . '"
         ' . ($placeholder ?? '' ? 'placeholder="' . $placeholder . '"' : '') . '
         ' . ($min ?? '' ? 'min="' . $min . '"' : '') . '
         ' . ($max ?? '' ? 'max="' . $max . '"' : '') . '

@@ -2,23 +2,12 @@
 $route = request()->path();
 ?>
 <!DOCTYPE html>
-<html lang="zh">
+<html class="h-full" lang="zh">
 <head>
     <?=$this->insert('layout/head')?>
-    <style>
-        .app {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
-        }
-    </style>
 </head>
-<body class="bg-olive-200">
-    <div class="app">
+<body class="h-full bg-olive-200">
+    <div class="app flex flex-col justify-center items-center h-full overflow-hidden">
         <div class="py-1" style="width:100%;flex-shrink:0;">
             <div class="container-xl px-3">
                 <header class="navbar" style="--background:#0000;--navbar-height:auto;--navbar-padding:0;">

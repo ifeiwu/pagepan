@@ -20,6 +20,8 @@ class Query extends Base
         'ogv', '3gp', 'mpeg', 'mpg', 'ts', 'mts', 'm2ts',
     ];
 
+    private string $mode = '';
+
     /**
      * 查询当前目录
      */
@@ -28,9 +30,11 @@ class Query extends Base
         $ds = datastar();
         $signals = $ds->getSignals();
 
+        $this->mode = $signals['mode'] ?? '';
         $type = $signals['type'] ?? '';
         $curdir = $signals['curdir'] ?? '';
         $kword = trim((string) ($signals['kword'] ?? ''));
+        var_dump($type);
 
         if (!is_string($type) || !is_string($curdir)) {
             $ds->inner('', '#table>tbody');
@@ -200,7 +204,7 @@ class Query extends Base
      */
     private function renderTable(array $items, $ds): void
     {
-        $html = $items ? view2()->render('files/items', ['items' => $items]) : '';
+        $html = $items ? view2()->render('files/items', ['items' => $items, 'mode' => $this->mode]) : '';
 
         $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
         $ds->script('initTableCheckAll()');

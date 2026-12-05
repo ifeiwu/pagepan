@@ -12,12 +12,11 @@ class Index
         $page_id = $request->get('page_id');
         $edit_mode = request()->cookie('builder-edit-mode', 'design');
 
-        $view = view2();
-        $view->assign([
-            'edit_mode' => $edit_mode,
-            'page_id' => $page_id,
-        ]);
-        $html = $view->render('builder/modal');
+        $html = <<<HTML
+        <ku-modal id="BuilderModal" style="--ku-border-radius:0;--ku-border-width: 0;--ku-body-spacing:0" no-header static-backdrop fullscreen hidden>
+            <iframe src="/admin/builder/switch?edit_mode={$edit_mode}&page_id={$page_id}" class="w-full h-full"></iframe>
+        </ku-modal>
+        HTML;
 
         $ds = datastar();
         $ds->replace($html);
