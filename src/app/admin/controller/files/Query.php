@@ -22,6 +22,8 @@ class Query extends Base
 
     private string $mode = '';
 
+    private string $media = '';
+
     /**
      * 查询当前目录
      */
@@ -31,16 +33,9 @@ class Query extends Base
         $signals = $ds->getSignals();
 
         $this->mode = $signals['mode'] ?? '';
-        $type = $signals['type'] ?? '';
+        $this->media = $signals['media'] ?? '';
         $curdir = $signals['curdir'] ?? '';
         $kword = trim((string) ($signals['kword'] ?? ''));
-        var_dump($type);
-
-        if (!is_string($type) || !is_string($curdir)) {
-            $ds->inner('', '#table>tbody');
-            $ds->signals(['nodata' => true])->close();
-            return;
-        }
 
         $curdir = trim(str_replace('\\', '/', $curdir), '/');
 
@@ -52,12 +47,12 @@ class Query extends Base
                 throw new DatastarToastException('目录不存在');
             }
         } catch (\Throwable $e) {
-            $ds->inner('', '#table>tbody');
+            $ds->inner('', '#table');
             $ds->signals(['nodata' => true])->close();
             return;
         }
 
-        $extensions = match ($type) {
+        $extensions = match ($this->media) {
             'image' => self::IMAGE_EXTENSIONS,
             'media' => ['mp3', ...self::VIDEO_EXTENSIONS, 'ogg', 'swf', 'wav'],
             'json' => ['json'],
@@ -204,9 +199,13 @@ class Query extends Base
      */
     private function renderTable(array $items, $ds): void
     {
-        $html = $items ? view2()->render('files/items', ['items' => $items, 'mode' => $this->mode]) : '';
+        $html = view2()->render('files/table-list', [
+            'items' => $items,
+            'mode' => $this->mode,
+            'media' => $this->media
+        ]);
 
-        $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
+        $ds->replace($html, '#table');
         $ds->script('initTableCheckAll()');
         $ds->signals(['nodata' => !$items]);
     }

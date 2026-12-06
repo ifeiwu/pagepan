@@ -59,6 +59,7 @@ abstract class Base
      */
     protected function targetPath(string $path): string
     {
+        $path = ltrim($path, '/');
         if (!$this->validPath($path)) {
             throw new \InvalidArgumentException("非法文件路径：【{$path}】");
         }

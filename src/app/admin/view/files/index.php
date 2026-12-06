@@ -1,6 +1,6 @@
 <?php
 $get_mode = get('mode') ?? '';
-$get_type = get('type') ?? '';
+$get_media = get('media') ?? '';
 
 $this->layout($get_mode === 'choose' ? 'iframe' : 'admin');
 ?>
@@ -88,14 +88,35 @@ $this->layout($get_mode === 'choose' ? 'iframe' : 'admin');
                 </span>
                 </div>
             </div>
+            <div>
+                <div class="tab-list">
+                    <button class="tab active" title="列表视图">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-list preview-icon"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><path d="M14 4h7"/><path d="M14 9h7"/><path d="M14 15h7"/><path d="M14 20h7"/></svg>
+                    </button>
+                    <button class="tab" title="缩略图视图">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-grid preview-icon"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                    </button>
+                    <button class="tab" title="平铺视图">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-stretch-horizontal preview-icon"><rect width="20" height="6" x="2" y="4" rx="2"/><rect width="20" height="6" x="2" y="14" rx="2"/></svg>
+                    </button>
+                </div>
+            </div>
         </header>
 
-        <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-auto p-4 pt-0">
+        <div id="list-container" class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-auto p-4 pt-0"
+             data-indicator="fetching"
+             data-signals="{mode:'<?= $get_mode ?>',media:'<?= $get_media ?>'}"
+             data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
+             data-on-signal-patch="@get('/admin/files/query')"
+             data-on:reload="@get('/admin/files/query')"
+             data-on:curdir="$curdir=evt.detail"
+             data-init="$curdir=(new URLSearchParams(window.location.search)).get('curdir') || ''">
 
-            <form id="form-table">
-                <table id="table" class="table table-auto lg:table-fixed w-full"
+            <form id="form">
+                <table id="table"></table>
+                <!--<table id="table" class="table table-auto lg:table-fixed w-full"
                         data-indicator="fetching"
-                        data-signals="{mode:'<?= $get_mode ?>',type:'<?= $get_type ?>'}"
+                        data-signals="{mode:'<?php /*= $get_mode */?>',media:'<?php /*= $get_media */?>'}"
                         data-on-signal-patch-filter='{include:/^(curdir|kword)$/}'
                         data-on-signal-patch="@get('/admin/files/query')"
                         data-on:reload="@get('/admin/files/query')"
@@ -113,38 +134,38 @@ $this->layout($get_mode === 'choose' ? 'iframe' : 'admin');
                     </tr>
                     </thead>
                     <tbody class="table-body"></tbody>
-                </table>
-
-                <div class="text-center text-gray-500 mt-10" style="display:none" data-show="$nodata">没有找到相关记录</div>
-
-                <div class="action-bar">
-                    <div class="tabular-nums px-2">
-                        <span class="action-bar-count">0</span> 已选择
-                    </div>
-                    <div class="separator separator-vertical"></div>
-                    <button type="button" class="btn btn-ghost btn-sm"
-                            data-on:click="@post('/admin/files/copy/dialog',{contentType:'form'})">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download preview-icon"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
-                        下载
-                    </button>
-                    <button type="button" class="btn btn-ghost btn-sm"
-                            data-on:click="@post('/admin/files/copy/dialog',{contentType:'form'})">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy preview-icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                        复制
-                    </button>
-                    <button type="button" class="btn btn-ghost btn-sm"
-                            data-on:click="@post('/admin/files/move/dialog',{contentType:'form'})">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-input preview-icon"><path d="M2 13h8"/><path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1"/><path d="m7 16 3-3-3-3"/></svg>
-                        移动
-                    </button>
-                    <div class="separator separator-vertical"></div>
-                    <button type="button" class="btn btn-ghost btn-sm text-destructive hover:text-destructive"
-                            data-on:click="@post('/admin/files/delete/dialog',{contentType:'form'})">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                        删除
-                    </button>
-                </div>
+                </table>-->
             </form>
+
+            <div class="text-center text-gray-500 mt-10" style="display:none" data-show="$nodata">没有找到相关记录</div>
+
+            <div class="action-bar">
+                <div class="tabular-nums px-2">
+                    <span class="action-bar-count">0</span> 已选择
+                </div>
+                <div class="separator separator-vertical"></div>
+                <button type="button" class="btn btn-ghost btn-sm"
+                        data-on:click="@post('/admin/files/copy/dialog',{contentType:'form',selector:'#form'})">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download preview-icon"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                    下载
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm"
+                        data-on:click="@post('/admin/files/copy/dialog',{contentType:'form',selector:'#form'})">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy preview-icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    复制
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm"
+                        data-on:click="@post('/admin/files/move/dialog',{contentType:'form',selector:'#form'})">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-input preview-icon"><path d="M2 13h8"/><path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1"/><path d="m7 16 3-3-3-3"/></svg>
+                    移动
+                </button>
+                <div class="separator separator-vertical"></div>
+                <button type="button" class="btn btn-ghost btn-sm text-destructive hover:text-destructive"
+                        data-on:click="@post('/admin/files/delete/dialog',{contentType:'form',selector:'#form'})">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    删除
+                </button>
+            </div>
 
         </div>
     </main>

@@ -60,7 +60,7 @@ class Rename extends Base
         }
 
         $ds = datastar();
-        $ds->event('reload', [], '#table');
+        $ds->event('reload', [], '#list-container');
         $ds->close();
     }
 

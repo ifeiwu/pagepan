@@ -182,7 +182,7 @@ class Create extends Base
     private function success(): Response
     {
         $ds = datastar();
-        $ds->event('reload', [], '#table');
+        $ds->event('reload', [], '#list-container');
         $ds->close();
 
         return response();

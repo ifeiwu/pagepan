@@ -18,7 +18,7 @@ class Index
               <h2 class="dialog-title">选择文件</h2>
             </div>
             <div class="dialog-content h-[80vh] w-full">
-              <iframe src="/admin/files?mode=choose&type=image" class="w-full h-full rounded-2xl overflow-hidden"></iframe>
+              <iframe src="/admin/files?mode=choose&media=image" class="w-full h-full rounded-2xl overflow-hidden"></iframe>
             </div>
           </div>
         </dialog>

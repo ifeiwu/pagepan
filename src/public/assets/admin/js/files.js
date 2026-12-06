@@ -14,14 +14,15 @@
       window.addEventListener("popstate", (event) => {
         const params = new URLSearchParams(window.location.search);
         const curdir = params.get("curdir");
-        DataStarHelper.event("#table", curdir, "curdir");
+        DataStarHelper.event("#list-container", curdir, "curdir");
       });
       window.initTableCheckAll = function() {
-        const formTable = document.querySelector("#form-table");
-        const checkAll = formTable.querySelector(".check-all");
-        const checkboxes = formTable.querySelectorAll('input[name="paths[]"]');
-        const actionBar = formTable.querySelector(".action-bar");
-        const actionBarCount = formTable.querySelector(".action-bar-count");
+        const listContainer = document.querySelector("#list-container");
+        const checkAll = listContainer.querySelector(".check-all");
+        const checkboxes = listContainer.querySelectorAll('input[name="paths[]"]');
+        const actionBar = listContainer.querySelector(".action-bar");
+        const actionBarCount = listContainer.querySelector(".action-bar-count");
+        if (checkboxes.length === 0) return;
         const getCheckedCount = () => {
           return [...checkboxes].filter((item) => item.checked).length;
         };
@@ -44,21 +45,20 @@
       window.initDeleteCheckAll = function() {
         const dialog = document.currentScript.closest("dialog");
         const checkAll = dialog.querySelector(".check-all");
-        if (checkAll) {
-          const checkboxes = dialog.querySelectorAll('input[name="paths[]"][type="checkbox"]');
-          checkAll.checked = false;
-          checkAll.addEventListener("change", () => {
-            checkboxes.forEach((item) => {
-              item.checked = checkAll.checked;
-            });
-          });
+        const checkboxes = dialog.querySelectorAll('input[name="paths[]"][type="checkbox"]');
+        if (checkboxes.length === 0) return;
+        checkAll.checked = false;
+        checkAll.addEventListener("change", () => {
           checkboxes.forEach((item) => {
-            item.addEventListener("change", () => {
-              checkAll.checked = [...checkboxes].every((item2) => item2.checked);
-              checkAll.indeterminate = [...checkboxes].some((item2) => item2.checked) && !checkAll.checked;
-            });
+            item.checked = checkAll.checked;
           });
-        }
+        });
+        checkboxes.forEach((item) => {
+          item.addEventListener("change", () => {
+            checkAll.checked = [...checkboxes].every((item2) => item2.checked);
+            checkAll.indeterminate = [...checkboxes].some((item2) => item2.checked) && !checkAll.checked;
+          });
+        });
       };
     }
   });

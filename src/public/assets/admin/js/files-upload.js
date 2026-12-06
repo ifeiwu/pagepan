@@ -347,7 +347,7 @@
         } finally {
           uploading = false;
           render();
-          DataStarHelper.event("#table", [], "reload");
+          DataStarHelper.event("#list-container", [], "reload");
         }
       });
       function resetUpload() {

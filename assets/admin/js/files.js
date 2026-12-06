@@ -2,16 +2,18 @@
 window.addEventListener('popstate', (event) => {
 	const params = new URLSearchParams(window.location.search);
 	const curdir = params.get('curdir');
-	DataStarHelper.event('#table', curdir, 'curdir');
+	DataStarHelper.event('#list-container', curdir, 'curdir');
 });
 
 // 初始化文件表格勾选
 window.initTableCheckAll = function () {
-	const formTable = document.querySelector('#form-table');
-	const checkAll = formTable.querySelector('.check-all');
-	const checkboxes = formTable.querySelectorAll('input[name="paths[]"]');
-	const actionBar = formTable.querySelector('.action-bar');
-	const actionBarCount = formTable.querySelector('.action-bar-count');
+	const listContainer = document.querySelector('#list-container');
+	const checkAll = listContainer.querySelector('.check-all');
+	const checkboxes = listContainer.querySelectorAll('input[name="paths[]"]');
+	const actionBar = listContainer.querySelector('.action-bar');
+	const actionBarCount = listContainer.querySelector('.action-bar-count');
+
+	if (checkboxes.length === 0) return;
 
 	// 获取勾选数量
 	const getCheckedCount = () => {
@@ -49,25 +51,24 @@ window.initTableCheckAll = function () {
 window.initDeleteCheckAll = function () {
 	const dialog = document.currentScript.closest('dialog');
 	const checkAll = dialog.querySelector('.check-all');
+	const checkboxes = dialog.querySelectorAll('input[name="paths[]"][type="checkbox"]');
 
-	if (checkAll) {
-		const checkboxes = dialog.querySelectorAll('input[name="paths[]"][type="checkbox"]');
+	if (checkboxes.length === 0) return;
 
-		checkAll.checked = false;
+	checkAll.checked = false;
 
-		// 全选 / 全不选
-		checkAll.addEventListener('change', () => {
-			checkboxes.forEach(item => {
-				item.checked = checkAll.checked;
-			});
-		});
-
-		// 单个选项变化时，同步全选状态
+	// 全选 / 全不选
+	checkAll.addEventListener('change', () => {
 		checkboxes.forEach(item => {
-			item.addEventListener('change', () => {
-				checkAll.checked = [...checkboxes].every(item => item.checked);
-				checkAll.indeterminate = [...checkboxes].some(item => item.checked) && !checkAll.checked;
-			});
+			item.checked = checkAll.checked;
 		});
-	}
+	});
+
+	// 单个选项变化时，同步全选状态
+	checkboxes.forEach(item => {
+		item.addEventListener('change', () => {
+			checkAll.checked = [...checkboxes].every(item => item.checked);
+			checkAll.indeterminate = [...checkboxes].some(item => item.checked) && !checkAll.checked;
+		});
+	});
 };

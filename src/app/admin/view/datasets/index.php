@@ -65,7 +65,7 @@
         </header>
         <div class="scrollbar scrollbar-sm flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0">
 
-            <form id="form-table">
+            <form id="form">
                 <table id="table" class="table table-auto lg:table-fixed table-lg w-full"
                        data-signals="{dataset_id:0,pagenum:1,perpage:10}"
                        data-indicator="fetching"
