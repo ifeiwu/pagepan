@@ -16,7 +16,7 @@
           document.addEventListener("submit", function() {
             hugerte.triggerSave();
           }, true);
-          var defaults = {
+          const defaults = {
             base_url: "/assets/admin/lib/hugerte",
             target: component.querySelector("textarea"),
             skin: "oxide",
@@ -32,7 +32,7 @@
             min_height: 400,
             autoresize_bottom_margin: 0,
             plugins: ["advlist", "link", "autolink", "lists", "image", "axupimgs", "searchreplace", "code", "media", "charmap", "emoticons", "autoresize", "template"],
-            toolbar: "template undo redo | bold italic underline strikethrough | forecolor backcolor | lineheight align bullist numlist | link image axupimgs media | charmap emoticons | searchreplace removeformat code",
+            toolbar: "template undo redo | link image axupimgs media | bold italic underline strikethrough | forecolor backcolor | lineheight align bullist numlist | charmap emoticons | searchreplace removeformat code",
             toolbar_mode: "sliding",
             // 'floating', 'sliding', 'scrolling', 'wrap'
             toolbar_sticky: true,
@@ -53,20 +53,28 @@
             // images_upload_url: '/upload/hugerte',
             images_upload_handler,
             many_images_upload_handler,
-            file_picker_types: "image media",
+            file_picker_types: "file image media",
             file_picker_callback: (callback, value, meta) => {
-              const input = document.createElement("input");
-              input.setAttribute("type", "file");
-              let file_type = "image";
-              let file_size_limit = 2;
-              if (meta.filetype === "image") {
-                input.setAttribute("accept", ".jpg, .jpeg, .webp, .avif, .png, .bmp");
-              } else if (meta.filetype === "media") {
-                file_type = "video";
-                file_size_limit = 100;
-                input.setAttribute("accept", ".mp4, .ogv, .webm");
+              let files_url = "/admin/files?mode=choose";
+              if (meta.filetype == "image") {
+                files_url = files_url + "&media=image";
+              } else if (meta.filetype == "media") {
+                files_url = files_url + "&media=media";
               }
-              alert("\u5B9E\u73B0\u6587\u4EF6\u6D4F\u89C8\u9009\u62E9");
+              hugerte.activeEditor.windowManager.openUrl({
+                title: "\u6587\u4EF6\u9009\u62E9",
+                url: files_url,
+                width: window.innerWidth - 50,
+                height: window.innerHeight - 50,
+                onMessage: (api, data) => {
+                  if (data.mceAction === "choose-file") {
+                    callback(data.url, { alt: data.name });
+                    api.close();
+                  } else if (data.mceAction === "close") {
+                    api.close();
+                  }
+                }
+              });
             },
             setup: function(editor) {
               editor.on("keydown", function(e) {

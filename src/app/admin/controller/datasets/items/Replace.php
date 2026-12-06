@@ -22,7 +22,7 @@ class Replace
 
         $item = $db->table($dataset->table)->where('id', $id)->first();
 
-        $html = view2()->render('datasets/items', [
+        $html = view2()->render('datasets/items-table', [
             'items' => [$item]
         ]);
 

@@ -11,6 +11,14 @@
   // assets/admin/js/files.js
   var require_files = __commonJS({
     "assets/admin/js/files.js"() {
+      window.chooseFile = function(name, url) {
+        window.parent.postMessage({
+          mceAction: "choose-file",
+          action: "choose-file",
+          url,
+          name
+        }, location.origin);
+      };
       window.addEventListener("popstate", (event) => {
         const params = new URLSearchParams(window.location.search);
         const curdir = params.get("curdir");

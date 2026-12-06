@@ -34,11 +34,9 @@
         $mtime = $item['mtime'] ?? 0;
 
         $curPath = trim($path . '/' . $name, '/');
-        $fileUrl = implode('/', array_map('rawurlencode', explode('/', $curPath)));
-        $fileUrl2 = '/files/' . $fileUrl;
-        $safePath = e($curPath);
-        $safeName = e($name);
-//        $safeUrl = e($fileUrl);
+        $safePath = implode('/', array_map('rawurlencode', explode('/', $curPath)));
+        $title = $safeName = e($name);
+        $fileUrl = '/files/' . $safePath;
 
         $text = '';
         $size_init = null;
@@ -47,17 +45,14 @@
         if ($type === 'dir') {
             $icon = $icons['dir'];
             $click = '$curdir=`' . $curPath . '`';
-            $size_init = "data-init=\"@get('/admin/files/query/dir-size?path=$fileUrl')\"";
+            $size_init = "data-init=\"@get('/admin/files/query/dir-size?path=$safePath')\"";
         } elseif (isset($icons[$ext])) {
             $icon = $icons[$ext];
         } elseif (str_starts_with($mime, 'image/')) {
-//            $icon = '<div style="background-image:url(' . e($fileUrl2) . ')" class="block size-12 bg-contain bg-no-repeat bg-center bg-gray-100" data-title="查看原图"></div>';
-//            e($fileUrl2);
-            $image_url = e('/files/' . $fileUrl);
-            $icon = <<<HTML
-            <div style="background-image:url('{$image_url}')" class="block size-12 bg-contain bg-no-repeat bg-center bg-gray-100" data-title="查看原图"></div>
-            HTML;
-
+            $icon = '<div style="background-image:url(' . e($fileUrl) . ')" class="block size-12 bg-contain bg-no-repeat bg-center bg-gray-100" data-title="查看原图"></div>';
+//            $icon = <<<HTML
+//            <div style="background-image:url('{$fileUrl}')" class="block size-12 bg-contain bg-no-repeat bg-center bg-gray-100" data-title="查看原图"></div>
+//            HTML;
         } elseif (str_starts_with($mime, 'video/')) {
             $icon = $icons['video'];
         } elseif (str_starts_with($mime, 'audio/')) {
@@ -67,22 +62,23 @@
         }
 
         if ($mode === 'choose' && $type !== 'dir') {
-            $click = "alert('实现选择文件')";
+            $click = "chooseFile('$safeName', '$fileUrl')";
+            $title = '点击选择文件';
         }
         ?>
         <tr id="item-<?= md5($curPath) ?>" class="table-row">
             <td class="table-cell">
-                <input type="checkbox" name="paths[]" class="checkbox" value="<?= $fileUrl ?>">
+                <input type="checkbox" name="paths[]" class="checkbox" value="<?= $safePath ?>">
             </td>
             <td class="table-cell">
                 <?php if ($click): ?>
-                    <button type="button" class="flex items-center gap-2 w-full min-w-0 text-left" title="<?= $safeName ?>"
+                    <button type="button" class="flex items-center gap-2 w-full min-w-0 text-left" title="<?= $title ?>"
                             data-on:click="<?= $click ?>">
                         <div class="shrink-0"><?= $icon ?></div>
                         <div class="min-w-0 flex-1 truncate"><?= $safeName ?></div>
                     </button>
                 <?php else: ?>
-                    <div class="flex items-center gap-2 min-w-0" title="<?= $safeName ?>">
+                    <div class="flex items-center gap-2 min-w-0" title="<?= $title ?>">
                         <div class="shrink-0"><?= $icon ?></div>
                         <div class="min-w-0 truncate"><?= $safeName ?></div>
                     </div>
@@ -101,13 +97,13 @@
                 <div class="dropdown" data-sp-toggle="#dd-item-<?= $index ?>-trigger">
                     <?php if ($type !== 'dir'): ?>
                         <button type="button" class="dropdown-item"
-                                data-on:click="copyTextToClipboard(`<?= $fileUrl2 ?>`)">复制链接</button>
+                                data-on:click="copyTextToClipboard(`<?= $fileUrl ?>`)">复制链接</button>
                     <?php endif;?>
                     <button type="button" class="dropdown-item"
                             data-on:click="@get('/admin/files/rename/dialog?<?= "oldname=".rawurlencode($name) ?>')">重命名
                     </button>
                     <button type="button" class="dropdown-item text-red-500"
-                            data-on:click="@get('/admin/files/delete/dialog?path=<?= $fileUrl ?>')">删除
+                            data-on:click="@get('/admin/files/delete/dialog?path=<?= $safePath ?>')">删除
                     </button>
                 </div>
             </td>

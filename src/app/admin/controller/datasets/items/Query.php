@@ -48,7 +48,7 @@ class Query
             return;
         }
 
-        $html = view2()->render('datasets/items', ['items' => $items]);
+        $html = view2()->render('datasets/items-table', ['items' => $items]);
         $ds->replace('<tbody class="table-body">' . $html . '</tbody>', '#table>tbody');
 
         $ds->inner($this->getPaginatorHtml($total, $perpage, $pagenum), '.pagination');

@@ -85,7 +85,7 @@ export default function finder(attrs = {}) {
 		e.preventDefault();
 
 		WinboxFinder.open(
-			`finder/modal?mode=choose&type=${encodeURIComponent(filetype)}`,
+			`/admin/files?mode=choose&media=${encodeURIComponent(filetype)}`,
 			'选择文件',
 			function (file) {
 				$textarea.val(file).trigger('input');

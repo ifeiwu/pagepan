@@ -141,11 +141,6 @@ function json_success(string $message = '', mixed $data = null, ...$params): \su
  */
 function filter(mixed $value, string|callable $type = '*', bool $trim = true): mixed
 {
-    // 数组递归处理
-    if (is_array($value)) {
-        return array_map(fn($v) => filter($v, $type, $trim), $value);
-    }
-
     // 自定义回调
     if (is_callable($type)) {
         return $type($value);

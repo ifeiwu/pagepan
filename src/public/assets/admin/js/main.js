@@ -43,7 +43,7 @@
             el.removeAttribute("disabled");
           }
         } else if (tagname === "a") {
-          detail.type === "started" && el.classList.add("ds-fetch-started", el.dataset.loading || "");
+          detail.type === "started" && el.dataset.loading && el.classList.add("ds-fetch-started", el.dataset.loading || "");
           detail.type === "finished" && el.classList.remove("ds-fetch-started");
         } else if (tagname === "form") {
           let submit = Array.from(el.elements).find((e) => e.type === "submit");

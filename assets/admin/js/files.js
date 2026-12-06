@@ -1,3 +1,13 @@
+// hugerte 编辑器或自定义选择文件
+window.chooseFile = function (name, url) {
+	window.parent.postMessage({
+		mceAction: 'choose-file',
+		action: 'choose-file',
+		url: url,
+		name: name
+	}, location.origin);
+}
+
 // 监听历史记录变化（前进、后退）
 window.addEventListener('popstate', (event) => {
 	const params = new URLSearchParams(window.location.search);

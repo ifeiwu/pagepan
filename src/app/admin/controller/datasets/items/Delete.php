@@ -14,7 +14,7 @@ class Delete
         $db = db();
 
         $dataset_id = post('dataset_id', 'int');
-        $ids = post('ids', 'array', []);
+        $ids = post('ids', 'array');
 
         $dataset = $db->table('dataset')->where('id', $dataset_id)->first();
         if (!$dataset) {
@@ -79,7 +79,7 @@ class Delete
                     </ul>
                 </div>
                 <div class="dialog-footer">
-                    <input type="hidden" name="dataset_id" value="<?= $dataset_id ?>">
+                    <input type="hidden" name="dataset_id" value="{$dataset_id}">
                     <button type="button" class="btn btn-outline" data-sp-dismiss autofocus>取消</button>
                     <button type="submit" class="btn btn-destructive" data-sp-dismiss>确认</button>
                 </div>

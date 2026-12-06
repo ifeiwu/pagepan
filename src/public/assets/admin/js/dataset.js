@@ -26,10 +26,10 @@
             y: "center",
             maxwidth: 1100,
             minwidth: 800,
-            maxheight: "85%",
+            maxheight: "90%",
             autosize: true,
-            border: 4,
-            background: "#374152",
+            border: 6,
+            background: "#000",
             overflow: true,
             class: ["no-full"],
             oncreate: function() {
