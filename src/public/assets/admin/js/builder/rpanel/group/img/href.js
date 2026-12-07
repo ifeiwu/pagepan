@@ -79,7 +79,7 @@
     const toggleRemoveButton = () => {
       $remove.prop("disabled", !getLink().length);
     };
-    $textarea.css("min-height", "35px").val(getLink().attr("href") || "");
+    $textarea.css("max-height", "35px").val(getLink().attr("href") || "");
     $textarea.on("input", function() {
       let $link = getLink();
       if ($link.length) {
@@ -97,7 +97,7 @@
     $finder.on("click", function(e) {
       e.preventDefault();
       open(
-        "finder/modal?mode=choose&type=",
+        "/admin/files?mode=choose&media=",
         "\u9009\u62E9\u6587\u4EF6",
         function(file) {
           $textarea.val(file).trigger("input");

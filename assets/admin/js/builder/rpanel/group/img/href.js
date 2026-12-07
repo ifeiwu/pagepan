@@ -43,7 +43,7 @@ export default function imgHref(attrs = {}) {
     };
 
     // 初始链接地址
-    $textarea.css('min-height', '35px')
+    $textarea.css('max-height', '35px')
         .val(getLink().attr('href') || '');
 
     // 监听输入，同步更新或创建链接
@@ -73,7 +73,7 @@ export default function imgHref(attrs = {}) {
         e.preventDefault();
 
         WinboxFinder.open(
-            'finder/modal?mode=choose&type=',
+            '/admin/files?mode=choose&media=',
             '选择文件',
             function (file) {
                 $textarea.val(file).trigger('input');

@@ -67,7 +67,7 @@
     </div>
 </div>
 
-<template id="EditModal"></template>
+<template id="EditModal" data-init="@get('/admin/builder/modal?page_id=1')"></template>
 <template id="RepositoryModal"></template>
 <template id="BuilderModal"></template>
 <template id="PageGroupDialog"></template>

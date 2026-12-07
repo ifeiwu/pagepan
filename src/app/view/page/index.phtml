@@ -1,3 +1,44 @@
+<section class="py-5 sm:py-10" data-block="">
+    <div class="container-lg">
+        <div class="grid grid-rows-2 grid-cols-8 gap-2 [&_img]:size-full [&_img]:object-cover">
+            <div class="col-start-1 col-end-3">
+                <a>
+                    <picture>
+                        <img src="/imgph/bg?w=1000&h=1000&size=0">
+                    </picture>
+                </a>
+            </div>
+            <div class="col-start-3 col-end-5">
+                <a>
+                    <picture>
+                        <img src="/imgph/bg?w=1000&h=1000&size=0">
+                    </picture>
+                </a>
+            </div>
+            <div class="col-start-1 col-end-3">
+                <a>
+                    <picture>
+                        <img src="/imgph/bg?w=1000&h=1000&size=0">
+                    </picture>
+                </a>
+            </div>
+            <div class="col-start-3 col-end-5">
+                <a>
+                    <picture>
+                        <img src="/imgph/bg?w=1000&h=1000&size=0">
+                    </picture>
+                </a>
+            </div>
+            <div class="row-start-1 row-end-3 col-start-5 col-end-9">
+                <a>
+                    <picture>
+                        <img src="/files/1.webp">
+                    </picture>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
 <header class="pb-12" data-block="">
     <style>
         @scope {
@@ -33,8 +74,7 @@
         <div class="px-2.5">
             <h1 class="mt-16 text-center font-bold text-xl lg:mt-20">Ray 个人商店</h1>
 
-            <p class="mx-auto mt-4 mb-4 max-w-xl text-center leading-[1.8] text-[15px]">
-                为用户提供可视化网页设计，构建更好的基于响应式的网站用户体验。这是一个非常强大的网页设计组件，即能拼装成套轻质网页。
+            <p class="mx-auto mt-4 mb-4 max-w-xl text-center leading-[1.8] text-[15px]" contenteditable="true" data-editable="">111为用户提供可视化网页设计，构建更好的基于响应式的网站用户体验。这是一个非常强大的网页设计组件，即能拼装成套轻质网页。
             </p>
 
             <ul class="sns mb-0 flex flex-wrap justify-center">
@@ -51,6 +91,34 @@
         </div>
     </div>
 </header>
+<section data-block="">
+    <div class="container-lg py-3">
+        <div class="grid grid-cols-2 rounded-lg bg-border shadow md:grid-cols-4">
+            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
+                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Nvidia Logo" src="https://storage.efferd.com/logo/nvidia-wordmark.svg">
+            </div>
+            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
+                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Supabase Logo" src="https://storage.efferd.com/logo/supabase-wordmark.svg"></div>
+            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
+                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="OpenAI Logo" src="https://storage.efferd.com/logo/openai-wordmark.svg">
+            </div>
+            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
+                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Turso Logo" src="https://storage.efferd.com/logo/turso-wordmark.svg">
+            </div>
+            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
+                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Vercel Logo" src="https://storage.efferd.com/logo/vercel-wordmark.svg">
+            </div>
+            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
+                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="GitHub Logo" src="https://storage.efferd.com/logo/github-wordmark.svg">
+            </div>
+            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
+                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Claude AI Logo" src="https://storage.efferd.com/logo/claude-wordmark.svg"></div>
+            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
+                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Clerk Logo" src="https://storage.efferd.com/logo/clerk-wordmark.svg">
+            </div>
+        </div>
+    </div>
+</section>
 <?php
 $config = array (
   'type' => 'php',
@@ -79,50 +147,6 @@ $config = array (
                 $navs = db()->table($setting['dataset.table'])->where('dataset_id', $setting['dataset.id'])->where('state', 1)->whereNull('type')->get();
                 $this->component('navbar.item', $config, ['items' => $navs]);
                 ?>
-            </div>
-        </div>
-    </div>
-</section>
-<?php
-$config = array (
-  'type' => '',
-  'path' => '',
-  'setting' => 
-  array (
-    'repo.path' => 'ifeiwu/pagepan-blocks',
-    'dataset.limit' => false,
-    'component.class' => 'py-15',
-    'container.class' => 'container container-2xl',
-    'category.alias' => '009',
-    'category.class' => 'mb-18 mb-20-lg',
-    'components.gridview' => '001',
-    'pagination.alias' => '001',
-  ),
-);?>
-<section data-block="">
-    <div class="container-lg py-3">
-        <div class="grid grid-cols-2 rounded-lg bg-border shadow md:grid-cols-4">
-            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
-                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Nvidia Logo" src="https://storage.efferd.com/logo/nvidia-wordmark.svg">
-            </div>
-            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
-                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Supabase Logo" src="https://storage.efferd.com/logo/supabase-wordmark.svg"></div>
-            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
-                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="OpenAI Logo" src="https://storage.efferd.com/logo/openai-wordmark.svg">
-            </div>
-            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
-                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Turso Logo" src="https://storage.efferd.com/logo/turso-wordmark.svg">
-            </div>
-            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
-                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Vercel Logo" src="https://storage.efferd.com/logo/vercel-wordmark.svg">
-            </div>
-            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
-                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="GitHub Logo" src="https://storage.efferd.com/logo/github-wordmark.svg">
-            </div>
-            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
-                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Claude AI Logo" src="https://storage.efferd.com/logo/claude-wordmark.svg"></div>
-            <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">
-                <img class="pointer-events-none block h-4 select-none md:h-5 dark:brightness-0 dark:invert" height="auto" loading="lazy" width="auto" alt="Clerk Logo" src="https://storage.efferd.com/logo/clerk-wordmark.svg">
             </div>
         </div>
     </div>

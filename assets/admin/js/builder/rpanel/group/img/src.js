@@ -1,11 +1,13 @@
 import { default as finder } from '../finder.js';
 import createPicture from '../../picture.js';
+import PubSub from "pubsub-js";
 
 export default function imgSrc(attrs = {}) {
+    const target = attrs.target;
     // 初始化图片管理器
-    const picture = createPicture(attrs.target);
+    const picture = createPicture(target);
 
-    // 获取当前断点图片
+    // 获取当前图片
     const image = picture.getPicture();
 
     return finder({
@@ -19,9 +21,7 @@ export default function imgSrc(attrs = {}) {
                 picture.setPicture(value);
             } else {
                 picture.removePicture();
-                setTimeout(() => {
-                    $targetel.trigger('click');
-                }, 50);
+                PubSub.publish('event.click.editable', target);
             }
         },
     });

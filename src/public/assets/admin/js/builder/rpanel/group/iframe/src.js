@@ -93,7 +93,7 @@
     $template.find(".label").text(attrs.label || "");
     $textarea.attr({
       placeholder
-    }).css("min-height", height).val(value);
+    }).css("max-height", height).val(value);
     function encodeSVG(data) {
       return data.replace(/"/g, "'").replace(/>\s+</g, "><").replace(/\s{2,}/g, " ");
     }

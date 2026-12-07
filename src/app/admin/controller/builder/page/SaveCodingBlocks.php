@@ -11,27 +11,26 @@ use support\Response;
  *
  * 将页面 HTML 内容解析为独立的内容块，并保存到数据库。
  */
-class SaveBlocks
+class SaveCodingBlocks
 {
     /**
      * 保存页面内容块。
      *
-     * @param Request $request HTTP 请求对象
-     * @return Response JSON 响应
+     * @return Response
      */
-    public function index(Request $request): Response
+    public function index(): Response
     {
         $db = db();
-        $page_id = $request->post('page_id');
+        $page_id = post('page_id', 'int');
+        $content = post('content');
 
         $page = $db->table('page')->where('id', '=', $page_id)->first();
         if (empty($page)) {
-            return json_error('获取页面信息失败');
+            return json_error('获取页面失败');
         }
 
         try {
-            $db->transaction(function () use ($db, $request, $page_id) {
-                $content = $request->post('content', '');
+            $db->transaction(function () use ($db, $content, $page_id) {
                 $rows = $this->getRows($page_id, $content);
 
                 $db->table('page_block')->where('page_id', '=', $page_id)->delete();
@@ -96,6 +95,7 @@ class SaveBlocks
             }
 
             $rows[] = [
+                'id' => uniqid($page_id),
                 'page_id' => $page_id,
                 'sort' => $sort,
                 'type' => $type,

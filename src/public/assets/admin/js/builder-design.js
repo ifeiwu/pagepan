@@ -48,26 +48,26 @@
     "node_modules/pubsub-js/src/pubsub.js"(exports, module) {
       (function(root, factory) {
         "use strict";
-        var PubSub = {};
+        var PubSub2 = {};
         if (root.PubSub) {
-          PubSub = root.PubSub;
+          PubSub2 = root.PubSub;
           console.warn("PubSub already loaded, using existing version");
         } else {
-          root.PubSub = PubSub;
-          factory(PubSub);
+          root.PubSub = PubSub2;
+          factory(PubSub2);
         }
         if (typeof exports === "object") {
           if (module !== void 0 && module.exports) {
-            exports = module.exports = PubSub;
+            exports = module.exports = PubSub2;
           }
-          exports.PubSub = PubSub;
-          module.exports = exports = PubSub;
+          exports.PubSub = PubSub2;
+          module.exports = exports = PubSub2;
         } else if (typeof define === "function" && define.amd) {
           define(function() {
-            return PubSub;
+            return PubSub2;
           });
         }
-      })(typeof window === "object" && window || exports || global, function(PubSub) {
+      })(typeof window === "object" && window || exports || global, function(PubSub2) {
         "use strict";
         var messages = {}, lastUid = -1, ALL_SUBSCRIBING_MSG = "*";
         function hasKeys(obj) {
@@ -143,13 +143,13 @@
           }
           return true;
         }
-        PubSub.publish = function(message, data) {
-          return publish(message, data, false, PubSub.immediateExceptions);
+        PubSub2.publish = function(message, data) {
+          return publish(message, data, false, PubSub2.immediateExceptions);
         };
-        PubSub.publishSync = function(message, data) {
-          return publish(message, data, true, PubSub.immediateExceptions);
+        PubSub2.publishSync = function(message, data) {
+          return publish(message, data, true, PubSub2.immediateExceptions);
         };
-        PubSub.subscribe = function(message, func) {
+        PubSub2.subscribe = function(message, func) {
           if (typeof func !== "function") {
             return false;
           }
@@ -161,20 +161,20 @@
           messages[message][token] = func;
           return token;
         };
-        PubSub.subscribeAll = function(func) {
-          return PubSub.subscribe(ALL_SUBSCRIBING_MSG, func);
+        PubSub2.subscribeAll = function(func) {
+          return PubSub2.subscribe(ALL_SUBSCRIBING_MSG, func);
         };
-        PubSub.subscribeOnce = function(message, func) {
-          var token = PubSub.subscribe(message, function() {
-            PubSub.unsubscribe(token);
+        PubSub2.subscribeOnce = function(message, func) {
+          var token = PubSub2.subscribe(message, function() {
+            PubSub2.unsubscribe(token);
             func.apply(this, arguments);
           });
-          return PubSub;
+          return PubSub2;
         };
-        PubSub.clearAllSubscriptions = function clearAllSubscriptions() {
+        PubSub2.clearAllSubscriptions = function clearAllSubscriptions() {
           messages = {};
         };
-        PubSub.clearSubscriptions = function clearSubscriptions(topic) {
+        PubSub2.clearSubscriptions = function clearSubscriptions(topic) {
           var m2;
           for (m2 in messages) {
             if (Object.prototype.hasOwnProperty.call(messages, m2) && m2.indexOf(topic) === 0) {
@@ -182,7 +182,7 @@
             }
           }
         };
-        PubSub.countSubscriptions = function countSubscriptions(topic) {
+        PubSub2.countSubscriptions = function countSubscriptions(topic) {
           var m2;
           var token;
           var count = 0;
@@ -196,7 +196,7 @@
           }
           return count;
         };
-        PubSub.getSubscriptions = function getSubscriptions(topic) {
+        PubSub2.getSubscriptions = function getSubscriptions(topic) {
           var m2;
           var list = [];
           for (m2 in messages) {
@@ -206,7 +206,7 @@
           }
           return list;
         };
-        PubSub.unsubscribe = function(value) {
+        PubSub2.unsubscribe = function(value) {
           var descendantTopicExists = function(topic) {
             var m3;
             for (m3 in messages) {
@@ -217,7 +217,7 @@
             return false;
           }, isTopic = typeof value === "string" && (Object.prototype.hasOwnProperty.call(messages, value) || descendantTopicExists(value)), isToken = !isTopic && typeof value === "string", isFunction = typeof value === "function", result = false, m2, message, t2;
           if (isTopic) {
-            PubSub.clearSubscriptions(value);
+            PubSub2.clearSubscriptions(value);
             return;
           }
           for (m2 in messages) {
@@ -9252,10 +9252,10 @@ ${y2}
     const left = Math.max(b2.left, a2.left);
     const right = Math.min(b2.left + b2.width, a2.left + a2.width);
     const bottom = Math.min(b2.top + b2.height, a2.top + a2.height);
-    const width = right - left;
+    const width2 = right - left;
     const height = bottom - top;
     if (left < right && top < bottom) {
-      const intersectionArea = width * height;
+      const intersectionArea = width2 * height;
       return intersectionArea;
     }
     return 0;
@@ -9388,10 +9388,10 @@ ${y2}
         }
       };
       Rectangle = class _Rectangle {
-        constructor(left, top, width, height) {
+        constructor(left, top, width2, height) {
           this.left = left;
           this.top = top;
-          this.width = width;
+          this.width = width2;
           this.height = height;
           this.scale = {
             x: 1,
@@ -9405,29 +9405,29 @@ ${y2}
           };
         }
         translate(x2, y2) {
-          const { top, left, width, height, scale } = this;
-          const newShape = new _Rectangle(left + x2, top + y2, width, height);
+          const { top, left, width: width2, height, scale } = this;
+          const newShape = new _Rectangle(left + x2, top + y2, width2, height);
           newShape.scale = __spreadValues2({}, scale);
           return newShape;
         }
         get boundingRectangle() {
-          const { width, height, left, top, right, bottom } = this;
-          return { width, height, left, top, right, bottom };
+          const { width: width2, height, left, top, right, bottom } = this;
+          return { width: width2, height, left, top, right, bottom };
         }
         get center() {
           const { left, top, right, bottom } = this;
           return new Point((left + right) / 2, (top + bottom) / 2);
         }
         get area() {
-          const { width, height } = this;
-          return width * height;
+          const { width: width2, height } = this;
+          return width2 * height;
         }
         equals(shape) {
           if (!(shape instanceof _Rectangle)) {
             return false;
           }
-          const { left, top, width, height } = this;
-          return left === shape.left && top === shape.top && width === shape.width && height === shape.height;
+          const { left, top, width: width2, height } = this;
+          return left === shape.left && top === shape.top && width2 === shape.width && height === shape.height;
         }
         containsPoint(point) {
           const { top, left, bottom, right } = this;
@@ -9450,12 +9450,12 @@ ${y2}
           return top + height;
         }
         get right() {
-          const { left, width } = this;
-          return left + width;
+          const { left, width: width2 } = this;
+          return left + width2;
         }
         get aspectRatio() {
-          const { width, height } = this;
-          return width / height;
+          const { width: width2, height } = this;
+          return width2 / height;
         }
         get corners() {
           return [
@@ -9465,8 +9465,8 @@ ${y2}
             { x: this.right, y: this.bottom }
           ];
         }
-        static from({ top, left, width, height }) {
-          return new _Rectangle(left, top, width, height);
+        static from({ top, left, width: width2, height }) {
+          return new _Rectangle(left, top, width2, height);
         }
         static delta(a2, b2, alignment = { x: "center", y: "center" }) {
           const getCoordinate = (rect, axis) => {
@@ -11154,8 +11154,8 @@ ${y2}
     return result;
   }
   function getBoundingRectangle(element) {
-    const { width, height, top, left, bottom, right } = element.getBoundingClientRect();
-    return { width, height, top, left, bottom, right };
+    const { width: width2, height, top, left, bottom, right } = element.getBoundingClientRect();
+    return { width: width2, height, top, left, bottom, right };
   }
   function isWindow(element) {
     const elementString = Object.prototype.toString.call(element);
@@ -11214,16 +11214,16 @@ ${y2}
     var _a5, _b3, _c5, _d3;
     const { documentElement } = getDocument(element);
     const vv = getWindow(element).visualViewport;
-    const width = (_a5 = vv == null ? void 0 : vv.width) != null ? _a5 : documentElement.clientWidth;
+    const width2 = (_a5 = vv == null ? void 0 : vv.width) != null ? _a5 : documentElement.clientWidth;
     const height = (_b3 = vv == null ? void 0 : vv.height) != null ? _b3 : documentElement.clientHeight;
     const top = (_c5 = vv == null ? void 0 : vv.offsetTop) != null ? _c5 : 0;
     const left = (_d3 = vv == null ? void 0 : vv.offsetLeft) != null ? _d3 : 0;
     return {
       top,
       left,
-      right: left + width,
+      right: left + width2,
       bottom: top + height,
-      width,
+      width: width2,
       height
     };
   }
@@ -11461,11 +11461,11 @@ ${y2}
     return a2.top == b2.top && a2.left == b2.left && a2.right == b2.right && a2.bottom == b2.bottom;
   }
   function isVisible(element, boundingClientRect = element.getBoundingClientRect()) {
-    const { width, height } = getVisibleBoundingRectangle(
+    const { width: width2, height } = getVisibleBoundingRectangle(
       element,
       boundingClientRect
     );
-    return width > 0 && height > 0;
+    return width2 > 0 && height > 0;
   }
   function addFrameListener(frame, callback) {
     let cached = framePositionObservers.get(frame);
@@ -11708,17 +11708,17 @@ ${y2}
     return transform;
   }
   function getScale(element, boundingRectangle = getBoundingRectangle(element)) {
-    const width = Math.round(boundingRectangle.width);
+    const width2 = Math.round(boundingRectangle.width);
     const height = Math.round(boundingRectangle.height);
     if (isHTMLElement(element)) {
       return {
-        x: width / element.offsetWidth,
+        x: width2 / element.offsetWidth,
         y: height / element.offsetHeight
       };
     }
     const styles = getComputedStyles(element, true);
     return {
-      x: (parseFloat(styles.width) || width) / width,
+      x: (parseFloat(styles.width) || width2) / width2,
       y: (parseFloat(styles.height) || height) / height
     };
   }
@@ -12246,10 +12246,10 @@ ${y2}
               var _a5, _b3;
               const entry = entries[entries.length - 1];
               const { boundingClientRect, isIntersecting: visible } = entry;
-              const { width, height } = boundingClientRect;
+              const { width: width2, height } = boundingClientRect;
               const previousVisible = __privateGet4(this, _visible);
               __privateSet4(this, _visible, visible);
-              if (!width && !height) return;
+              if (!width2 && !height) return;
               if (previousVisible && !visible) {
                 (_a5 = __privateGet4(this, _positionObserver)) == null ? void 0 : _a5.disconnect();
                 this.callback(null);
@@ -12294,14 +12294,14 @@ ${y2}
       };
       updateDebug_fn = function() {
         if (__privateGet4(this, _debug)) {
-          const { top, left, width, height } = getVisibleBoundingRectangle(
+          const { top, left, width: width2, height } = getVisibleBoundingRectangle(
             this.element
           );
           __privateGet4(this, _debug).style.overflow = "hidden";
           __privateGet4(this, _debug).style.visibility = "visible";
           __privateGet4(this, _debug).style.top = `${Math.floor(top)}px`;
           __privateGet4(this, _debug).style.left = `${Math.floor(left)}px`;
-          __privateGet4(this, _debug).style.width = `${Math.floor(width)}px`;
+          __privateGet4(this, _debug).style.width = `${Math.floor(width2)}px`;
           __privateGet4(this, _debug).style.height = `${Math.floor(height)}px`;
         }
       };
@@ -12415,7 +12415,7 @@ ${y2}
             isValidTarget: (target) => (target !== element || isSafari()) && target.contains(element)
           });
           const boundingRectangle = getBoundingClientRect(element);
-          let { top, left, width, height } = boundingRectangle;
+          let { top, left, width: width2, height } = boundingRectangle;
           let updated;
           const computedStyles = getComputedStyles(element);
           const parsedTransform = parseTransform(computedStyles);
@@ -12434,12 +12434,12 @@ ${y2}
             if (ignoreTransforms || projectedTransform) {
               top = updated.top;
               left = updated.left;
-              width = updated.width;
+              width2 = updated.width;
               height = updated.height;
             }
           }
           const intrinsic = {
-            width: (_c5 = updated == null ? void 0 : updated.width) != null ? _c5 : width,
+            width: (_c5 = updated == null ? void 0 : updated.width) != null ? _c5 : width2,
             height: (_d3 = updated == null ? void 0 : updated.height) != null ? _d3 : height
           };
           if (projectedTransform && !ignoreTransforms && updated) {
@@ -12450,7 +12450,7 @@ ${y2}
             );
             top = projected.top;
             left = projected.left;
-            width = projected.width;
+            width2 = projected.width;
             height = projected.height;
             scale.x = projectedTransform.scaleX;
             scale.y = projectedTransform.scaleY;
@@ -12458,14 +12458,14 @@ ${y2}
           if (frameTransform) {
             if (!ignoreTransforms) {
               left *= frameTransform.scaleX;
-              width *= frameTransform.scaleX;
+              width2 *= frameTransform.scaleX;
               top *= frameTransform.scaleY;
               height *= frameTransform.scaleY;
             }
             left += frameTransform.x;
             top += frameTransform.y;
           }
-          super(left, top, width, height);
+          super(left, top, width2, height);
           this.scale = scale;
           this.intrinsicWidth = intrinsic.width;
           this.intrinsicHeight = intrinsic.height;
@@ -13632,9 +13632,9 @@ ${y2}
           x: elementFrameTransform.scaleX / frameTransform.scaleX,
           y: elementFrameTransform.scaleY / frameTransform.scaleY
         };
-        let { width, height, top, left } = shape;
+        let { width: width2, height, top, left } = shape;
         if (crossFrame) {
-          width = width / scaleDelta.x;
+          width2 = width2 / scaleDelta.x;
           height = height / scaleDelta.y;
         }
         const styles = new Styles(feedbackElement);
@@ -13678,7 +13678,7 @@ ${y2}
           const visualLeft = left + ((_d22 = parsedTransform == null ? void 0 : parsedTransform.x) != null ? _d22 : 0);
           const visualTop = top + ((_e2 = parsedTransform == null ? void 0 : parsedTransform.y) != null ? _e2 : 0);
           initial.transformOrigin = {
-            x: (current.x - visualLeft * frameTransform.scaleX - frameTransform.x) / (width * frameTransform.scaleX),
+            x: (current.x - visualLeft * frameTransform.scaleX - frameTransform.x) / (width2 * frameTransform.scaleX),
             y: (current.y - visualTop * frameTransform.scaleY - frameTransform.y) / (height * frameTransform.scaleY)
           };
         }
@@ -13693,12 +13693,12 @@ ${y2}
           if (scaleDelta.x !== 1 || scaleDelta.y !== 1) {
             const { scaleX, scaleY } = elementFrameTransform;
             const { x: tX2, y: tY2 } = transformOrigin;
-            initial.coordinates.x += (width * scaleX - width) * tX2;
+            initial.coordinates.x += (width2 * scaleX - width2) * tX2;
             initial.coordinates.y += (height * scaleY - height) * tY2;
           }
         }
         if (!initial.dimensions) {
-          initial.dimensions = { width, height };
+          initial.dimensions = { width: width2, height };
         }
         if (!initial.frameTransform) {
           initial.frameTransform = frameTransform;
@@ -13708,7 +13708,7 @@ ${y2}
           y: initial.coordinates.y - relativeTop
         };
         const sizeDelta = {
-          width: (initial.dimensions.width * initial.frameTransform.scaleX - width * frameTransform.scaleX) * transformOrigin.x,
+          width: (initial.dimensions.width * initial.frameTransform.scaleX - width2 * frameTransform.scaleX) * transformOrigin.x,
           height: (initial.dimensions.height * initial.frameTransform.scaleY - height * frameTransform.scaleY) * transformOrigin.y
         };
         const delta = {
@@ -13727,7 +13727,7 @@ ${y2}
         const fixedOffset = getFixedPositionOffset();
         styles.set(
           {
-            width: width - widthOffset,
+            width: width2 - widthOffset,
             height: height - heightOffset,
             top: projected.top + fixedOffset.y,
             left: projected.left + fixedOffset.x,
@@ -13762,7 +13762,7 @@ ${y2}
           feedbackElement,
           frameTransform,
           transformOrigin,
-          width,
+          width: width2,
           height,
           top,
           left,
@@ -16118,17 +16118,17 @@ ${y2}
           willReadFrequently: true
         });
         ctx.drawImage(img, 0, 0);
-        const { width, height } = canvas;
-        const data = ctx.getImageData(0, 0, width, height).data;
-        let minX = width;
+        const { width: width2, height } = canvas;
+        const data = ctx.getImageData(0, 0, width2, height).data;
+        let minX = width2;
         let minY = height;
         let maxX = -1;
         let maxY = -1;
         for (let i2 = 3; i2 < data.length; i2 += 4) {
           if (data[i2] === 0) continue;
           const pixel = i2 >> 2;
-          const x2 = pixel % width;
-          const y2 = pixel / width | 0;
+          const x2 = pixel % width2;
+          const y2 = pixel / width2 | 0;
           minX = Math.min(minX, x2);
           minY = Math.min(minY, y2);
           maxX = Math.max(maxX, x2);
@@ -16481,7 +16481,7 @@ ${y2}
     $template.find(".label").text(attrs.label || "");
     $textarea.attr({
       placeholder
-    }).css("min-height", height).val(value);
+    }).css("max-height", height).val(value);
     function encodeSVG(data) {
       return data.replace(/"/g, "'").replace(/>\s+</g, "><").replace(/\s{2,}/g, " ");
     }
@@ -16518,56 +16518,14 @@ ${y2}
   function createPicture(target) {
     const $target = $(target);
     const $picture = $target.parent("picture");
-    const breakpoints = {
-      sm: 560,
-      md: 768,
-      lg: 1024,
-      xl: 1280
-    };
     function getSource() {
-      const width = window.breakpointWidth;
       return $picture.find("source").filter(function() {
         return ($(this).attr("media") || "").includes(`${width}px`);
       });
     }
     function setPicture(image) {
-      const images = {
-        sm: "",
-        md: "",
-        lg: "",
-        xl: ""
-      };
-      $picture.find("source").each(function() {
-        const media = $(this).attr("media") || "";
-        Object.entries(breakpoints).forEach(([key, width]) => {
-          if (media.includes(`${width}px`)) {
-            images[key] = $(this).attr("srcset") || "";
-          }
-        });
-      }).remove();
-      const breakpoint = window.breakpointSize;
-      if (Object.hasOwn(images, breakpoint)) {
-        images[breakpoint] = image;
-      }
-      $picture.find("img").one("load", function() {
-        $target.trigger("click");
-      });
-      Object.entries(breakpoints).forEach(([key, width]) => {
-        if (images[key]) {
-          $picture.prepend(
-            $("<source>", {
-              srcset: images[key],
-              media: `(min-width: ${width}px)`,
-              class: `source-${key}`
-            })
-          );
-        }
-      });
-      if ($picture.length && breakpoint === "") {
-        $picture.find("img").attr({
-          src: image,
-          srcset: image
-        });
+      if ($picture.length) {
+        $picture.find("img").attr({ src: image });
       } else if (!$picture.length) {
         $target.attr("src", image);
       }
@@ -16575,7 +16533,7 @@ ${y2}
     function getPicture() {
       const $source = getSource();
       if ($source.length) {
-        return $source.attr("srcset");
+        return $source.attr("srcset") || $target.attr("src");
       }
       return $target.attr("src") || $target.attr("srcset") || "";
     }
@@ -16583,8 +16541,9 @@ ${y2}
       const $source = getSource();
       if ($source.length) {
         $source.remove();
-      } else if (window.breakpointSize === "") {
-        $target.attr("srcset", EMPTY_IMAGE);
+      } else {
+        $target.attr("src", "/imgph/bg?w=1000&h=1000&size=0");
+        $target.removeAttr("srcset");
       }
     }
     return {
@@ -16593,16 +16552,15 @@ ${y2}
       removePicture
     };
   }
-  var EMPTY_IMAGE;
   var init_picture = __esm({
     "assets/admin/js/builder/rpanel/picture.js"() {
-      EMPTY_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACWCAYAAAA8AXHiAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsQAAA7EAZUrDhsAAAOLSURBVHhe7dzZTuNYGIVRh0GIK8QNN7z/o6Ewj2Ie0v277a4UqiBUzQ7VOWtJVmxTqkTKp+MTx85kOp3OOvhia8MjfClhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWERMptPpbFhfebPZrHt7e+uXZVpbW+uXyWQy7Fl9zYRVUdWyu7vbbW1t9W9ybSeNz/H4+NhdXFz0263E1URYY0B7e3vd+vp6v75sr6+v3fHxcb/eQlxNzLHqTd3Z2fm2qEo9d72Gei0taGbyvr29Pax9nz/hNSyLT4VECIsIYREhLCKERYSwiBAWEcIiQlhECIsIYREhLCKERYSw/oOTk5OlX436fyGs33Rzc9M9PDx0Z2dnwx7mCeudz1yu/Pz83F1eXnabm5v9Zce1zs+ENefl5aU7PDz88CrP+lsdAjc2Nvrtery9ve3u7+/7bf4hrDl1WKs5U4WzyPn5ef84f9163YFTN0vwg7AGFVWNWHVteo1Kp6enw19+qKienp76kOaNd98cHR0NexDW3+pQVhPx8WaLeqy50/X1db9d6lB3d3e38IaMCqvCvLq6Gva0rfmwKoYaid4HU9sVVgVWI1iNaIuiGtXfK6wa1VrXdFg1n6p7/RYFU/sruppz1fpn7gesT4p1GK1gW9Z0WOM5qPdzptE4d6pTEJ+Jqoz/bpzkt6rZsGpUqXlTjVo1uny01KHwV/sXLfV/1pztVx8AWtHELfb1Zu/v7/806tTc6bOj0O+qka5+J2JU2wcHB/+eA1tlzYb1HVoKq/lPhWQ0E9af8JVLS1/7NBHWeH7po+8A0+q56zUsOrWxavzwWtD4HH54bcXVm1ynAmpZJj8VCV/Ep0IihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGER0HV/AXYzeSNz6SCRAAAAAElFTkSuQmCC";
     }
   });
 
   // assets/admin/js/builder/rpanel/group/img/src.js
   function imgSrc(attrs = {}) {
-    const picture = createPicture(attrs.target);
+    const target = attrs.target;
+    const picture = createPicture(target);
     const image = picture.getPicture();
     return finder({
       label: "\u56FE\u7247\u5730\u5740",
@@ -16615,17 +16573,17 @@ ${y2}
           picture.setPicture(value);
         } else {
           picture.removePicture();
-          setTimeout(() => {
-            $targetel.trigger("click");
-          }, 50);
+          import_pubsub_js.default.publish("event.click.editable", target);
         }
       }
     });
   }
+  var import_pubsub_js;
   var init_src = __esm({
     "assets/admin/js/builder/rpanel/group/img/src.js"() {
       init_finder2();
       init_picture();
+      import_pubsub_js = __toESM(require_pubsub());
     }
   });
 
@@ -16662,7 +16620,7 @@ ${y2}
     const toggleRemoveButton = () => {
       $remove.prop("disabled", !getLink().length);
     };
-    $textarea.css("min-height", "35px").val(getLink().attr("href") || "");
+    $textarea.css("max-height", "35px").val(getLink().attr("href") || "");
     $textarea.on("input", function() {
       let $link = getLink();
       if ($link.length) {
@@ -16680,7 +16638,7 @@ ${y2}
     $finder.on("click", function(e2) {
       e2.preventDefault();
       open(
-        "finder/modal?mode=choose&type=",
+        "/admin/files?mode=choose&media=",
         "\u9009\u62E9\u6587\u4EF6",
         function(file) {
           $textarea.val(file).trigger("input");
@@ -16962,11 +16920,11 @@ ${y2}
   // assets/admin/js/builder/rpanel.js
   var require_rpanel = __commonJS({
     "assets/admin/js/builder/rpanel.js"() {
-      var import_pubsub_js = __toESM(require_pubsub());
+      var import_pubsub_js2 = __toESM(require_pubsub());
       init_action();
       init_group();
       $rpanel = $(".pb-rpanel");
-      import_pubsub_js.default.subscribe("event.click.block", function(msg, target) {
+      import_pubsub_js2.default.subscribe("event.click.block", function(msg, target) {
         $rpanel.find(".card.attributes").empty();
         const $action = $('<ul class="grid grid-cols-6 p-2">');
         $action.append(
@@ -16975,7 +16933,7 @@ ${y2}
         );
         $rpanel.find(">.actions").html($action);
       });
-      import_pubsub_js.default.subscribe("event.click.editable", function(msg, target) {
+      import_pubsub_js2.default.subscribe("event.click.editable", function(msg, target) {
         const $fieldset = $('<div class="field-group">');
         const $action = $('<ul class="grid grid-cols-6 p-2">');
         const tagname = target.tagName.toLocaleUpperCase();
@@ -17018,10 +16976,41 @@ ${y2}
   // assets/admin/js/builder-design.js
   var require_builder_design = __commonJS({
     "assets/admin/js/builder-design.js"() {
-      var import_pubsub_js = __toESM(require_pubsub());
+      var import_pubsub_js2 = __toESM(require_pubsub());
       var import_layer = __toESM(require_layer());
       var import_rpanel = __toESM(require_rpanel());
       var $iframe = $("#iframe");
+      $("#publish").on("click", function(e2) {
+        const $publish = $(this).attr("disabled", true);
+        const publish_text = $publish.html();
+        $publish.html('<svg class="icon-start animate-spin" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>\u53D1\u5E03 ');
+        const $blocks = $iframe.contents().find('body>[data-block-type=""]');
+        const blocks = [];
+        $blocks.each(function() {
+          let $block = $(this);
+          let id2 = $block.data("blockId");
+          $block.removeAttr("data-block-id");
+          $block.removeAttr("data-block-path");
+          $block.removeAttr("data-block-type");
+          blocks.push({
+            "id": id2,
+            "content": $block[0].outerHTML
+          });
+        });
+        $.post("/admin/builder/page/save-design-blocks", { "page_id": appvar.page.id, "blocks": blocks }, function(res) {
+          if (res.code === 0) {
+            $.post("/admin/builder/publish", { "page_id": appvar.page.id }, function(res2) {
+              if (res2.code === 0) {
+              } else {
+                sp.toast.error(res2.message, { position: "top-center" });
+              }
+            });
+          } else {
+            sp.toast.error(res.message, { position: "top-center" });
+          }
+          $publish.attr("disabled", false).html(publish_text);
+        });
+      });
       $iframe.on("load", function() {
         const $doc = $(this.contentDocument);
         const $body = $doc.find("body").attr("data-mode", "design");
@@ -17036,11 +17025,11 @@ ${y2}
           $body.find("[data-editable]").removeAttr("data-editable");
           if ($target.is(editableSelector)) {
             $target.attr("contenteditable", "true");
-            import_pubsub_js.default.publish("event.click.contenteditable", target);
+            import_pubsub_js2.default.publish("event.click.contenteditable", target);
           }
           if ($target.is(editableSelector) || $target.is(clickSelector)) {
             $target.attr("data-editable", "");
-            import_pubsub_js.default.publish("event.click.editable", target);
+            import_pubsub_js2.default.publish("event.click.editable", target);
           }
         });
         $body.on("click", "[data-editable]", function(e2) {
@@ -17052,7 +17041,7 @@ ${y2}
           e2.stopPropagation();
           $body.find("[data-editable]").removeAttr("data-editable");
           $(this).attr("data-editable", "");
-          import_pubsub_js.default.publish("event.click.block", this);
+          import_pubsub_js2.default.publish("event.click.block", this);
         });
         $body.on("click", function() {
           $body.find("[data-editable]").removeAttr("data-editable");

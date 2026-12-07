@@ -33,9 +33,9 @@
         $mime = $item['mime'] ?? '';
         $mtime = $item['mtime'] ?? 0;
 
+        $title = $safeName = e($name);
         $curPath = trim($path . '/' . $name, '/');
         $safePath = implode('/', array_map('rawurlencode', explode('/', $curPath)));
-        $title = $safeName = e($name);
         $fileUrl = '/files/' . $safePath;
 
         $text = '';
@@ -49,7 +49,7 @@
         } elseif (isset($icons[$ext])) {
             $icon = $icons[$ext];
         } elseif (str_starts_with($mime, 'image/')) {
-            $icon = '<div style="background-image:url(' . e($fileUrl) . ')" class="block size-12 bg-contain bg-no-repeat bg-center bg-gray-100" data-title="查看原图"></div>';
+            $icon = '<div style="background-image:url(' . $fileUrl . ')" class="block size-12 bg-contain bg-no-repeat bg-center bg-gray-100" data-title="查看原图"></div>';
 //            $icon = <<<HTML
 //            <div style="background-image:url('{$fileUrl}')" class="block size-12 bg-contain bg-no-repeat bg-center bg-gray-100" data-title="查看原图"></div>
 //            HTML;
@@ -62,7 +62,7 @@
         }
 
         if ($mode === 'choose' && $type !== 'dir') {
-            $click = "chooseFile('$safeName', '$fileUrl')";
+            $click = "chooseFile(`$safeName`, `$fileUrl`)";
             $title = '点击选择文件';
         }
         ?>
@@ -100,7 +100,7 @@
                                 data-on:click="copyTextToClipboard(`<?= $fileUrl ?>`)">复制链接</button>
                     <?php endif;?>
                     <button type="button" class="dropdown-item"
-                            data-on:click="@get('/admin/files/rename/dialog?<?= "oldname=".rawurlencode($name) ?>')">重命名
+                            data-on:click="@get('/admin/files/rename/dialog?oldname=<?= rawurlencode($name) ?>')">重命名
                     </button>
                     <button type="button" class="dropdown-item text-red-500"
                             data-on:click="@get('/admin/files/delete/dialog?path=<?= $safePath ?>')">删除

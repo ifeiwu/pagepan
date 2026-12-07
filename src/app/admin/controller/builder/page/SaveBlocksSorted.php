@@ -9,10 +9,9 @@ class SaveBlocksSorted
 {
     /**
      * 保存页面内容块的排序
-     * @param Request $request
      * @return Response
      */
-    public function index(Request $request): Response
+    public function index(): Response
     {
         $page_id = post('page_id', 'id');
         $sort_ids = post('sort_ids', 'array');
@@ -22,7 +21,10 @@ class SaveBlocksSorted
             if ($db->table('page_block')
                 ->where('page_id', $page_id)
                 ->where('id', $id)
-                ->update(['sort' => $sort]) === 0) {
+                ->update([
+                    'id' => uniqid($page_id),
+                    'sort' => $sort
+                ]) === 0) {
                 return json_error('更新排序失败');
             }
         }

@@ -1,9 +1,239 @@
 (() => {
+  var __create = Object.create;
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
     get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
   }) : x)(function(x) {
     if (typeof require !== "undefined") return require.apply(this, arguments);
     throw Error('Dynamic require of "' + x + '" is not supported');
+  });
+  var __commonJS = (cb, mod) => function __require2() {
+    try {
+      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    } catch (e) {
+      throw mod = 0, e;
+    }
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
+
+  // node_modules/pubsub-js/src/pubsub.js
+  var require_pubsub = __commonJS({
+    "node_modules/pubsub-js/src/pubsub.js"(exports, module) {
+      (function(root, factory) {
+        "use strict";
+        var PubSub2 = {};
+        if (root.PubSub) {
+          PubSub2 = root.PubSub;
+          console.warn("PubSub already loaded, using existing version");
+        } else {
+          root.PubSub = PubSub2;
+          factory(PubSub2);
+        }
+        if (typeof exports === "object") {
+          if (module !== void 0 && module.exports) {
+            exports = module.exports = PubSub2;
+          }
+          exports.PubSub = PubSub2;
+          module.exports = exports = PubSub2;
+        } else if (typeof define === "function" && define.amd) {
+          define(function() {
+            return PubSub2;
+          });
+        }
+      })(typeof window === "object" && window || exports || global, function(PubSub2) {
+        "use strict";
+        var messages = {}, lastUid = -1, ALL_SUBSCRIBING_MSG = "*";
+        function hasKeys(obj) {
+          var key;
+          for (key in obj) {
+            if (Object.prototype.hasOwnProperty.call(obj, key)) {
+              return true;
+            }
+          }
+          return false;
+        }
+        function throwException(ex) {
+          return function reThrowException() {
+            throw ex;
+          };
+        }
+        function callSubscriberWithDelayedExceptions(subscriber, message, data) {
+          try {
+            subscriber(message, data);
+          } catch (ex) {
+            setTimeout(throwException(ex), 0);
+          }
+        }
+        function callSubscriberWithImmediateExceptions(subscriber, message, data) {
+          subscriber(message, data);
+        }
+        function deliverMessage(originalMessage, matchedMessage, data, immediateExceptions) {
+          var subscribers = messages[matchedMessage], callSubscriber = immediateExceptions ? callSubscriberWithImmediateExceptions : callSubscriberWithDelayedExceptions, s;
+          if (!Object.prototype.hasOwnProperty.call(messages, matchedMessage)) {
+            return;
+          }
+          for (s in subscribers) {
+            if (Object.prototype.hasOwnProperty.call(subscribers, s)) {
+              callSubscriber(subscribers[s], originalMessage, data);
+            }
+          }
+        }
+        function createDeliveryFunction(message, data, immediateExceptions) {
+          return function deliverNamespaced() {
+            var topic = String(message), position = topic.lastIndexOf(".");
+            deliverMessage(message, message, data, immediateExceptions);
+            while (position !== -1) {
+              topic = topic.substr(0, position);
+              position = topic.lastIndexOf(".");
+              deliverMessage(message, topic, data, immediateExceptions);
+            }
+            deliverMessage(message, ALL_SUBSCRIBING_MSG, data, immediateExceptions);
+          };
+        }
+        function hasDirectSubscribersFor(message) {
+          var topic = String(message), found = Boolean(Object.prototype.hasOwnProperty.call(messages, topic) && hasKeys(messages[topic]));
+          return found;
+        }
+        function messageHasSubscribers(message) {
+          var topic = String(message), found = hasDirectSubscribersFor(topic) || hasDirectSubscribersFor(ALL_SUBSCRIBING_MSG), position = topic.lastIndexOf(".");
+          while (!found && position !== -1) {
+            topic = topic.substr(0, position);
+            position = topic.lastIndexOf(".");
+            found = hasDirectSubscribersFor(topic);
+          }
+          return found;
+        }
+        function publish(message, data, sync, immediateExceptions) {
+          message = typeof message === "symbol" ? message.toString() : message;
+          var deliver = createDeliveryFunction(message, data, immediateExceptions), hasSubscribers = messageHasSubscribers(message);
+          if (!hasSubscribers) {
+            return false;
+          }
+          if (sync === true) {
+            deliver();
+          } else {
+            setTimeout(deliver, 0);
+          }
+          return true;
+        }
+        PubSub2.publish = function(message, data) {
+          return publish(message, data, false, PubSub2.immediateExceptions);
+        };
+        PubSub2.publishSync = function(message, data) {
+          return publish(message, data, true, PubSub2.immediateExceptions);
+        };
+        PubSub2.subscribe = function(message, func) {
+          if (typeof func !== "function") {
+            return false;
+          }
+          message = typeof message === "symbol" ? message.toString() : message;
+          if (!Object.prototype.hasOwnProperty.call(messages, message)) {
+            messages[message] = {};
+          }
+          var token = "uid_" + String(++lastUid);
+          messages[message][token] = func;
+          return token;
+        };
+        PubSub2.subscribeAll = function(func) {
+          return PubSub2.subscribe(ALL_SUBSCRIBING_MSG, func);
+        };
+        PubSub2.subscribeOnce = function(message, func) {
+          var token = PubSub2.subscribe(message, function() {
+            PubSub2.unsubscribe(token);
+            func.apply(this, arguments);
+          });
+          return PubSub2;
+        };
+        PubSub2.clearAllSubscriptions = function clearAllSubscriptions() {
+          messages = {};
+        };
+        PubSub2.clearSubscriptions = function clearSubscriptions(topic) {
+          var m;
+          for (m in messages) {
+            if (Object.prototype.hasOwnProperty.call(messages, m) && m.indexOf(topic) === 0) {
+              delete messages[m];
+            }
+          }
+        };
+        PubSub2.countSubscriptions = function countSubscriptions(topic) {
+          var m;
+          var token;
+          var count = 0;
+          for (m in messages) {
+            if (Object.prototype.hasOwnProperty.call(messages, m) && m.indexOf(topic) === 0) {
+              for (token in messages[m]) {
+                count++;
+              }
+              break;
+            }
+          }
+          return count;
+        };
+        PubSub2.getSubscriptions = function getSubscriptions(topic) {
+          var m;
+          var list = [];
+          for (m in messages) {
+            if (Object.prototype.hasOwnProperty.call(messages, m) && m.indexOf(topic) === 0) {
+              list.push(m);
+            }
+          }
+          return list;
+        };
+        PubSub2.unsubscribe = function(value) {
+          var descendantTopicExists = function(topic) {
+            var m2;
+            for (m2 in messages) {
+              if (Object.prototype.hasOwnProperty.call(messages, m2) && m2.indexOf(topic) === 0) {
+                return true;
+              }
+            }
+            return false;
+          }, isTopic = typeof value === "string" && (Object.prototype.hasOwnProperty.call(messages, value) || descendantTopicExists(value)), isToken = !isTopic && typeof value === "string", isFunction = typeof value === "function", result = false, m, message, t;
+          if (isTopic) {
+            PubSub2.clearSubscriptions(value);
+            return;
+          }
+          for (m in messages) {
+            if (Object.prototype.hasOwnProperty.call(messages, m)) {
+              message = messages[m];
+              if (isToken && message[value]) {
+                delete message[value];
+                result = value;
+                break;
+              }
+              if (isFunction) {
+                for (t in message) {
+                  if (Object.prototype.hasOwnProperty.call(message, t) && message[t] === value) {
+                    delete message[t];
+                    result = true;
+                  }
+                }
+              }
+            }
+          }
+          return result;
+        };
+      });
+    }
   });
 
   // assets/admin/js/builder/winbox/finder.js
@@ -188,7 +418,7 @@
     $template.find(".label").text(attrs.label || "");
     $textarea.attr({
       placeholder
-    }).css("min-height", height).val(value);
+    }).css("max-height", height).val(value);
     function encodeSVG(data) {
       return data.replace(/"/g, "'").replace(/>\s+</g, "><").replace(/\s{2,}/g, " ");
     }
@@ -217,60 +447,17 @@
   }
 
   // assets/admin/js/builder/rpanel/picture.js
-  var EMPTY_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACWCAYAAAA8AXHiAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsQAAA7EAZUrDhsAAAOLSURBVHhe7dzZTuNYGIVRh0GIK8QNN7z/o6Ewj2Ie0v277a4UqiBUzQ7VOWtJVmxTqkTKp+MTx85kOp3OOvhia8MjfClhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWERMptPpbFhfebPZrHt7e+uXZVpbW+uXyWQy7Fl9zYRVUdWyu7vbbW1t9W9ybSeNz/H4+NhdXFz0263E1URYY0B7e3vd+vp6v75sr6+v3fHxcb/eQlxNzLHqTd3Z2fm2qEo9d72Gei0taGbyvr29Pax9nz/hNSyLT4VECIsIYREhLCKERYSwiBAWEcIiQlhECIsIYREhLCKERYSw/oOTk5OlX436fyGs33Rzc9M9PDx0Z2dnwx7mCeudz1yu/Pz83F1eXnabm5v9Zce1zs+ENefl5aU7PDz88CrP+lsdAjc2Nvrtery9ve3u7+/7bf4hrDl1WKs5U4WzyPn5ef84f9163YFTN0vwg7AGFVWNWHVteo1Kp6enw19+qKienp76kOaNd98cHR0NexDW3+pQVhPx8WaLeqy50/X1db9d6lB3d3e38IaMCqvCvLq6Gva0rfmwKoYaid4HU9sVVgVWI1iNaIuiGtXfK6wa1VrXdFg1n6p7/RYFU/sruppz1fpn7gesT4p1GK1gW9Z0WOM5qPdzptE4d6pTEJ+Jqoz/bpzkt6rZsGpUqXlTjVo1uny01KHwV/sXLfV/1pztVx8AWtHELfb1Zu/v7/806tTc6bOj0O+qka5+J2JU2wcHB/+eA1tlzYb1HVoKq/lPhWQ0E9af8JVLS1/7NBHWeH7po+8A0+q56zUsOrWxavzwWtD4HH54bcXVm1ynAmpZJj8VCV/Ep0IihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGER0HV/AXYzeSNz6SCRAAAAAElFTkSuQmCC";
   function createPicture(target) {
     const $target = $(target);
     const $picture = $target.parent("picture");
-    const breakpoints = {
-      sm: 560,
-      md: 768,
-      lg: 1024,
-      xl: 1280
-    };
     function getSource() {
-      const width = window.breakpointWidth;
       return $picture.find("source").filter(function() {
         return ($(this).attr("media") || "").includes(`${width}px`);
       });
     }
     function setPicture(image) {
-      const images = {
-        sm: "",
-        md: "",
-        lg: "",
-        xl: ""
-      };
-      $picture.find("source").each(function() {
-        const media = $(this).attr("media") || "";
-        Object.entries(breakpoints).forEach(([key, width]) => {
-          if (media.includes(`${width}px`)) {
-            images[key] = $(this).attr("srcset") || "";
-          }
-        });
-      }).remove();
-      const breakpoint = window.breakpointSize;
-      if (Object.hasOwn(images, breakpoint)) {
-        images[breakpoint] = image;
-      }
-      $picture.find("img").one("load", function() {
-        $target.trigger("click");
-      });
-      Object.entries(breakpoints).forEach(([key, width]) => {
-        if (images[key]) {
-          $picture.prepend(
-            $("<source>", {
-              srcset: images[key],
-              media: `(min-width: ${width}px)`,
-              class: `source-${key}`
-            })
-          );
-        }
-      });
-      if ($picture.length && breakpoint === "") {
-        $picture.find("img").attr({
-          src: image,
-          srcset: image
-        });
+      if ($picture.length) {
+        $picture.find("img").attr({ src: image });
       } else if (!$picture.length) {
         $target.attr("src", image);
       }
@@ -278,7 +465,7 @@
     function getPicture() {
       const $source = getSource();
       if ($source.length) {
-        return $source.attr("srcset");
+        return $source.attr("srcset") || $target.attr("src");
       }
       return $target.attr("src") || $target.attr("srcset") || "";
     }
@@ -286,8 +473,9 @@
       const $source = getSource();
       if ($source.length) {
         $source.remove();
-      } else if (window.breakpointSize === "") {
-        $target.attr("srcset", EMPTY_IMAGE);
+      } else {
+        $target.attr("src", "/imgph/bg?w=1000&h=1000&size=0");
+        $target.removeAttr("srcset");
       }
     }
     return {
@@ -298,8 +486,10 @@
   }
 
   // assets/admin/js/builder/rpanel/group/img/src.js
+  var import_pubsub_js = __toESM(require_pubsub());
   function imgSrc(attrs = {}) {
-    const picture = createPicture(attrs.target);
+    const target = attrs.target;
+    const picture = createPicture(target);
     const image = picture.getPicture();
     return finder({
       label: "\u56FE\u7247\u5730\u5740",
@@ -312,9 +502,7 @@
           picture.setPicture(value);
         } else {
           picture.removePicture();
-          setTimeout(() => {
-            $targetel.trigger("click");
-          }, 50);
+          import_pubsub_js.default.publish("event.click.editable", target);
         }
       }
     });
@@ -353,7 +541,7 @@
     const toggleRemoveButton = () => {
       $remove.prop("disabled", !getLink().length);
     };
-    $textarea.css("min-height", "35px").val(getLink().attr("href") || "");
+    $textarea.css("max-height", "35px").val(getLink().attr("href") || "");
     $textarea.on("input", function() {
       let $link = getLink();
       if ($link.length) {
@@ -371,7 +559,7 @@
     $finder.on("click", function(e) {
       e.preventDefault();
       open(
-        "finder/modal?mode=choose&type=",
+        "/admin/files?mode=choose&media=",
         "\u9009\u62E9\u6587\u4EF6",
         function(file) {
           $textarea.val(file).trigger("input");

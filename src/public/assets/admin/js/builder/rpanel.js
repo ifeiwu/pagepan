@@ -48,26 +48,26 @@
     "node_modules/pubsub-js/src/pubsub.js"(exports, module) {
       (function(root, factory) {
         "use strict";
-        var PubSub = {};
+        var PubSub2 = {};
         if (root.PubSub) {
-          PubSub = root.PubSub;
+          PubSub2 = root.PubSub;
           console.warn("PubSub already loaded, using existing version");
         } else {
-          root.PubSub = PubSub;
-          factory(PubSub);
+          root.PubSub = PubSub2;
+          factory(PubSub2);
         }
         if (typeof exports === "object") {
           if (module !== void 0 && module.exports) {
-            exports = module.exports = PubSub;
+            exports = module.exports = PubSub2;
           }
-          exports.PubSub = PubSub;
-          module.exports = exports = PubSub;
+          exports.PubSub = PubSub2;
+          module.exports = exports = PubSub2;
         } else if (typeof define === "function" && define.amd) {
           define(function() {
-            return PubSub;
+            return PubSub2;
           });
         }
-      })(typeof window === "object" && window || exports || global, function(PubSub) {
+      })(typeof window === "object" && window || exports || global, function(PubSub2) {
         "use strict";
         var messages = {}, lastUid = -1, ALL_SUBSCRIBING_MSG = "*";
         function hasKeys(obj) {
@@ -143,13 +143,13 @@
           }
           return true;
         }
-        PubSub.publish = function(message, data) {
-          return publish(message, data, false, PubSub.immediateExceptions);
+        PubSub2.publish = function(message, data) {
+          return publish(message, data, false, PubSub2.immediateExceptions);
         };
-        PubSub.publishSync = function(message, data) {
-          return publish(message, data, true, PubSub.immediateExceptions);
+        PubSub2.publishSync = function(message, data) {
+          return publish(message, data, true, PubSub2.immediateExceptions);
         };
-        PubSub.subscribe = function(message, func) {
+        PubSub2.subscribe = function(message, func) {
           if (typeof func !== "function") {
             return false;
           }
@@ -161,20 +161,20 @@
           messages[message][token] = func;
           return token;
         };
-        PubSub.subscribeAll = function(func) {
-          return PubSub.subscribe(ALL_SUBSCRIBING_MSG, func);
+        PubSub2.subscribeAll = function(func) {
+          return PubSub2.subscribe(ALL_SUBSCRIBING_MSG, func);
         };
-        PubSub.subscribeOnce = function(message, func) {
-          var token = PubSub.subscribe(message, function() {
-            PubSub.unsubscribe(token);
+        PubSub2.subscribeOnce = function(message, func) {
+          var token = PubSub2.subscribe(message, function() {
+            PubSub2.unsubscribe(token);
             func.apply(this, arguments);
           });
-          return PubSub;
+          return PubSub2;
         };
-        PubSub.clearAllSubscriptions = function clearAllSubscriptions() {
+        PubSub2.clearAllSubscriptions = function clearAllSubscriptions() {
           messages = {};
         };
-        PubSub.clearSubscriptions = function clearSubscriptions(topic) {
+        PubSub2.clearSubscriptions = function clearSubscriptions(topic) {
           var m;
           for (m in messages) {
             if (Object.prototype.hasOwnProperty.call(messages, m) && m.indexOf(topic) === 0) {
@@ -182,7 +182,7 @@
             }
           }
         };
-        PubSub.countSubscriptions = function countSubscriptions(topic) {
+        PubSub2.countSubscriptions = function countSubscriptions(topic) {
           var m;
           var token;
           var count = 0;
@@ -196,7 +196,7 @@
           }
           return count;
         };
-        PubSub.getSubscriptions = function getSubscriptions(topic) {
+        PubSub2.getSubscriptions = function getSubscriptions(topic) {
           var m;
           var list = [];
           for (m in messages) {
@@ -206,7 +206,7 @@
           }
           return list;
         };
-        PubSub.unsubscribe = function(value) {
+        PubSub2.unsubscribe = function(value) {
           var descendantTopicExists = function(topic) {
             var m2;
             for (m2 in messages) {
@@ -217,7 +217,7 @@
             return false;
           }, isTopic = typeof value === "string" && (Object.prototype.hasOwnProperty.call(messages, value) || descendantTopicExists(value)), isToken = !isTopic && typeof value === "string", isFunction = typeof value === "function", result = false, m, message, t;
           if (isTopic) {
-            PubSub.clearSubscriptions(value);
+            PubSub2.clearSubscriptions(value);
             return;
           }
           for (m in messages) {
@@ -569,7 +569,7 @@
     $template.find(".label").text(attrs.label || "");
     $textarea.attr({
       placeholder
-    }).css("min-height", height).val(value);
+    }).css("max-height", height).val(value);
     function encodeSVG(data) {
       return data.replace(/"/g, "'").replace(/>\s+</g, "><").replace(/\s{2,}/g, " ");
     }
@@ -606,56 +606,14 @@
   function createPicture(target) {
     const $target = $(target);
     const $picture = $target.parent("picture");
-    const breakpoints = {
-      sm: 560,
-      md: 768,
-      lg: 1024,
-      xl: 1280
-    };
     function getSource() {
-      const width = window.breakpointWidth;
       return $picture.find("source").filter(function() {
         return ($(this).attr("media") || "").includes(`${width}px`);
       });
     }
     function setPicture(image) {
-      const images = {
-        sm: "",
-        md: "",
-        lg: "",
-        xl: ""
-      };
-      $picture.find("source").each(function() {
-        const media = $(this).attr("media") || "";
-        Object.entries(breakpoints).forEach(([key, width]) => {
-          if (media.includes(`${width}px`)) {
-            images[key] = $(this).attr("srcset") || "";
-          }
-        });
-      }).remove();
-      const breakpoint = window.breakpointSize;
-      if (Object.hasOwn(images, breakpoint)) {
-        images[breakpoint] = image;
-      }
-      $picture.find("img").one("load", function() {
-        $target.trigger("click");
-      });
-      Object.entries(breakpoints).forEach(([key, width]) => {
-        if (images[key]) {
-          $picture.prepend(
-            $("<source>", {
-              srcset: images[key],
-              media: `(min-width: ${width}px)`,
-              class: `source-${key}`
-            })
-          );
-        }
-      });
-      if ($picture.length && breakpoint === "") {
-        $picture.find("img").attr({
-          src: image,
-          srcset: image
-        });
+      if ($picture.length) {
+        $picture.find("img").attr({ src: image });
       } else if (!$picture.length) {
         $target.attr("src", image);
       }
@@ -663,7 +621,7 @@
     function getPicture() {
       const $source = getSource();
       if ($source.length) {
-        return $source.attr("srcset");
+        return $source.attr("srcset") || $target.attr("src");
       }
       return $target.attr("src") || $target.attr("srcset") || "";
     }
@@ -671,8 +629,9 @@
       const $source = getSource();
       if ($source.length) {
         $source.remove();
-      } else if (window.breakpointSize === "") {
-        $target.attr("srcset", EMPTY_IMAGE);
+      } else {
+        $target.attr("src", "/imgph/bg?w=1000&h=1000&size=0");
+        $target.removeAttr("srcset");
       }
     }
     return {
@@ -681,16 +640,15 @@
       removePicture
     };
   }
-  var EMPTY_IMAGE;
   var init_picture = __esm({
     "assets/admin/js/builder/rpanel/picture.js"() {
-      EMPTY_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACWCAYAAAA8AXHiAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsQAAA7EAZUrDhsAAAOLSURBVHhe7dzZTuNYGIVRh0GIK8QNN7z/o6Ewj2Ie0v277a4UqiBUzQ7VOWtJVmxTqkTKp+MTx85kOp3OOvhia8MjfClhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWEQIiwhhESEsIoRFhLCIEBYRwiJCWERMptPpbFhfebPZrHt7e+uXZVpbW+uXyWQy7Fl9zYRVUdWyu7vbbW1t9W9ybSeNz/H4+NhdXFz0263E1URYY0B7e3vd+vp6v75sr6+v3fHxcb/eQlxNzLHqTd3Z2fm2qEo9d72Gei0taGbyvr29Pax9nz/hNSyLT4VECIsIYREhLCKERYSwiBAWEcIiQlhECIsIYREhLCKERYSw/oOTk5OlX436fyGs33Rzc9M9PDx0Z2dnwx7mCeudz1yu/Pz83F1eXnabm5v9Zce1zs+ENefl5aU7PDz88CrP+lsdAjc2Nvrtery9ve3u7+/7bf4hrDl1WKs5U4WzyPn5ef84f9163YFTN0vwg7AGFVWNWHVteo1Kp6enw19+qKienp76kOaNd98cHR0NexDW3+pQVhPx8WaLeqy50/X1db9d6lB3d3e38IaMCqvCvLq6Gva0rfmwKoYaid4HU9sVVgVWI1iNaIuiGtXfK6wa1VrXdFg1n6p7/RYFU/sruppz1fpn7gesT4p1GK1gW9Z0WOM5qPdzptE4d6pTEJ+Jqoz/bpzkt6rZsGpUqXlTjVo1uny01KHwV/sXLfV/1pztVx8AWtHELfb1Zu/v7/806tTc6bOj0O+qka5+J2JU2wcHB/+eA1tlzYb1HVoKq/lPhWQ0E9af8JVLS1/7NBHWeH7po+8A0+q56zUsOrWxavzwWtD4HH54bcXVm1ynAmpZJj8VCV/Ep0IihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGERISwihEWEsIgQFhHCIkJYRAiLCGER0HV/AXYzeSNz6SCRAAAAAElFTkSuQmCC";
     }
   });
 
   // assets/admin/js/builder/rpanel/group/img/src.js
   function imgSrc(attrs = {}) {
-    const picture = createPicture(attrs.target);
+    const target = attrs.target;
+    const picture = createPicture(target);
     const image = picture.getPicture();
     return finder({
       label: "\u56FE\u7247\u5730\u5740",
@@ -703,17 +661,17 @@
           picture.setPicture(value);
         } else {
           picture.removePicture();
-          setTimeout(() => {
-            $targetel.trigger("click");
-          }, 50);
+          import_pubsub_js.default.publish("event.click.editable", target);
         }
       }
     });
   }
+  var import_pubsub_js;
   var init_src = __esm({
     "assets/admin/js/builder/rpanel/group/img/src.js"() {
       init_finder2();
       init_picture();
+      import_pubsub_js = __toESM(require_pubsub());
     }
   });
 
@@ -750,7 +708,7 @@
     const toggleRemoveButton = () => {
       $remove.prop("disabled", !getLink().length);
     };
-    $textarea.css("min-height", "35px").val(getLink().attr("href") || "");
+    $textarea.css("max-height", "35px").val(getLink().attr("href") || "");
     $textarea.on("input", function() {
       let $link = getLink();
       if ($link.length) {
@@ -768,7 +726,7 @@
     $finder.on("click", function(e) {
       e.preventDefault();
       open(
-        "finder/modal?mode=choose&type=",
+        "/admin/files?mode=choose&media=",
         "\u9009\u62E9\u6587\u4EF6",
         function(file) {
           $textarea.val(file).trigger("input");
@@ -1050,11 +1008,11 @@
   // assets/admin/js/builder/rpanel.js
   var require_rpanel = __commonJS({
     "assets/admin/js/builder/rpanel.js"() {
-      var import_pubsub_js = __toESM(require_pubsub());
+      var import_pubsub_js2 = __toESM(require_pubsub());
       init_action();
       init_group();
       $rpanel = $(".pb-rpanel");
-      import_pubsub_js.default.subscribe("event.click.block", function(msg, target) {
+      import_pubsub_js2.default.subscribe("event.click.block", function(msg, target) {
         $rpanel.find(".card.attributes").empty();
         const $action = $('<ul class="grid grid-cols-6 p-2">');
         $action.append(
@@ -1063,7 +1021,7 @@
         );
         $rpanel.find(">.actions").html($action);
       });
-      import_pubsub_js.default.subscribe("event.click.editable", function(msg, target) {
+      import_pubsub_js2.default.subscribe("event.click.editable", function(msg, target) {
         const $fieldset = $('<div class="field-group">');
         const $action = $('<ul class="grid grid-cols-6 p-2">');
         const tagname = target.tagName.toLocaleUpperCase();
