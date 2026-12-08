@@ -60,6 +60,7 @@ class SaveCodingBlocks
     public function getRows(int|string $page_id, string $content): array
     {
         $php = [];
+        $now = date('Y-m-d H:i:s');
 
         // 保护 PHP 代码，避免 HTML 解析器破坏 PHP 语法
         $content = preg_replace_callback('/<\?(?:php|=)[\s\S]*?\?>/i', function ($matches) use (&$php) {
@@ -102,6 +103,8 @@ class SaveCodingBlocks
                 'path' => $path,
                 'setting' => $setting,
                 'content' => $content,
+                'updated' => $now,
+                'created' => $now
             ];
         }
 

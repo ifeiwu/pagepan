@@ -16560,8 +16560,8 @@ ${y2}
   // assets/admin/js/builder/rpanel/group/img/src.js
   function imgSrc(attrs = {}) {
     const target = attrs.target;
-    const picture = createPicture(target);
-    const image = picture.getPicture();
+    const picture2 = createPicture(target);
+    const image = picture2.getPicture();
     return finder({
       label: "\u56FE\u7247\u5730\u5740",
       placeholder: "https://domain/*.png or *.jpg",
@@ -16570,9 +16570,9 @@ ${y2}
       filetype: "image",
       update: function(value) {
         if (value) {
-          picture.setPicture(value);
+          picture2.setPicture(value);
         } else {
-          picture.removePicture();
+          picture2.removePicture();
           import_pubsub_js.default.publish("event.click.editable", target);
         }
       }
@@ -16933,6 +16933,49 @@ ${y2}
         );
         $rpanel.find(">.actions").html($action);
       });
+      import_pubsub_js2.default.subscribe("event.click.block-php", function(msg, target) {
+        const $target = $(target);
+        const block_id = $target.data("blockId");
+        const $fieldset = $('<div class="field-group">');
+        $.get("/admin/builder/page/settings", { "block_id": block_id }, function(res) {
+          if (res.code === 0) {
+            let block = res.data;
+            let setting = block.setting;
+            let settings = block.settings;
+            for (const key in settings) {
+              let _setting = settings[key];
+              switch (_setting.type) {
+                case "finder":
+                  console.log(key, setting[key]);
+                  $fieldset.append(
+                    finder({
+                      label: _setting.label,
+                      placeholder: "https://domain/*.png or *.jpg",
+                      height: "35px",
+                      value: "",
+                      filetype: _setting.file,
+                      update: function(value) {
+                        if (value) {
+                          picture.setPicture(value);
+                        } else {
+                          picture.removePicture();
+                          import_pubsub_js2.default.publish("event.click.editable", target);
+                        }
+                      }
+                    })
+                  );
+                  break;
+              }
+            }
+            if (!$fieldset.is(":empty")) {
+              console.log($rpanel.find(".card.settings"));
+              $rpanel.find(".card.settings").html($('<div class="card-content">').append($fieldset));
+            } else {
+              $rpanel.find(".card.settings").html("");
+            }
+          }
+        });
+      });
       import_pubsub_js2.default.subscribe("event.click.editable", function(msg, target) {
         const $fieldset = $('<div class="field-group">');
         const $action = $('<ul class="grid grid-cols-6 p-2">');
@@ -16959,14 +17002,18 @@ ${y2}
               // Group.linkTarget({ target }),
             );
             break;
+          default:
+            $fieldset.empty();
+            break;
         }
         $action.append(
           clone({ target }),
           remove({ target })
         );
         if (!$fieldset.is(":empty")) {
-          const $card = $('<div class="card-content">').append($fieldset);
-          $rpanel.find(".card.attributes").html($card);
+          $rpanel.find(".card.attributes").html($('<div class="card-content">').append($fieldset));
+        } else {
+          $rpanel.find(".card.attributes").html("");
         }
         $rpanel.find(">.actions").html($action);
       });
@@ -17039,9 +17086,13 @@ ${y2}
         $body.on("click", "> [data-block-type]", function(e2) {
           e2.preventDefault();
           e2.stopPropagation();
+          const $el = $(this);
           $body.find("[data-editable]").removeAttr("data-editable");
-          $(this).attr("data-editable", "");
+          $el.attr("data-editable", "");
           import_pubsub_js2.default.publish("event.click.block", this);
+          if ($el.is('[data-block-type!=""]')) {
+            import_pubsub_js2.default.publish("event.click.block-php", this);
+          }
         });
         $body.on("click", function() {
           $body.find("[data-editable]").removeAttr("data-editable");

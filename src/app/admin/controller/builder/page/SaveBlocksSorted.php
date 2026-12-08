@@ -23,7 +23,8 @@ class SaveBlocksSorted
                 ->where('id', $id)
                 ->update([
                     'id' => uniqid($page_id),
-                    'sort' => $sort
+                    'sort' => $sort,
+                    'updated' => date('Y-m-d H:i:s')
                 ]) === 0) {
                 return json_error('更新排序失败');
             }

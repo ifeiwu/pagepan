@@ -83,10 +83,16 @@ $iframe.on('load', function () {
 		e.preventDefault();
 		e.stopPropagation();
 
+		const $el = $(this);
+
 		$body.find('[data-editable]').removeAttr('data-editable');
-		$(this).attr('data-editable', '');
+		$el.attr('data-editable', '');
 
 		PubSub.publish('event.click.block', this);
+
+		if ($el.is('[data-block-type!=""]')) {
+			PubSub.publish('event.click.block-php', this);
+		}
 	});
 
 	// 点击空白区域取消选中

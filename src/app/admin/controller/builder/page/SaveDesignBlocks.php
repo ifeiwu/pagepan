@@ -23,15 +23,13 @@ class SaveDesignBlocks
             $db->transaction(function () use ($db, $page_id) {
                 $blocks = post('blocks', 'array');
                 foreach ($blocks as $block) {
-                    $res = $db->table('page_block')
+                    if ($db->table('page_block')
                         ->where('id', $block['id'])
                         ->where('type', '')
                         ->update([
                             'content' => $block['content'],
                             'updated' => date('Y-m-d H:i:s')
-                    ]);
-
-                    if ($res === 0) {
+                    ]) === 0) {
                         throw new \RuntimeException('保存页面失败');
                     }
                 }

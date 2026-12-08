@@ -36,6 +36,7 @@
         <div class="scroll">
             <div class="cards">
                 <div class="card card-sm attributes"></div>
+                <div class="card card-sm settings"></div>
             </div>
         </div>
     </div>

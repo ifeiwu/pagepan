@@ -17,11 +17,56 @@ PubSub.subscribe('event.click.block', function (msg, target) {
     $rpanel.find('>.actions').html($action);
 });
 
+PubSub.subscribe('event.click.block-php', function (msg, target) {
+    const $target = $(target);
+    const block_id = $target.data('blockId');
+    const $fieldset = $('<div class="field-group">');
+
+    $.get('/admin/builder/page/settings', {'block_id': block_id}, function (res) {
+        if (res.code === 0) {
+            let block = res.data;
+            let setting = block.setting;
+            let settings = block.settings;
+
+            for (const key in settings) {
+                let _setting = settings[key];
+                switch (_setting.type) {
+                    case 'finder':
+                        console.log(key,setting[key]);
+                        $fieldset.append(
+                        Group.finder({
+                            label: _setting.label,
+                            placeholder: 'https://domain/*.png or *.jpg',
+                            height: '35px',
+                            value: '',
+                            filetype: _setting.file,
+                            update: function (value) {
+                                if (value) {
+                                    picture.setPicture(value);
+                                } else {
+                                    picture.removePicture();
+                                    PubSub.publish('event.click.editable', target);
+                                }
+                            },
+                        }));
+                        break;
+                }
+            }
+            if (!$fieldset.is(':empty')) {
+                console.log($rpanel.find('.card.settings'));
+                $rpanel.find('.card.settings').html($('<div class="card-content">').append($fieldset));
+            } else {
+                $rpanel.find('.card.settings').html('');
+            }
+        }
+    })
+});
+
 PubSub.subscribe('event.click.editable', function (msg, target) {
     const $fieldset = $('<div class="field-group">');
     const $action = $('<ul class="grid grid-cols-6 p-2">');
-
     const tagname = target.tagName.toLocaleUpperCase();
+
     switch (tagname) {
         case 'A':
             $fieldset.append(
@@ -46,6 +91,10 @@ PubSub.subscribe('event.click.editable', function (msg, target) {
                 // Group.linkTarget({ target }),
             );
             break;
+
+        default:
+            $fieldset.empty();
+            break;
     }
 
     $action.append(
@@ -54,8 +103,9 @@ PubSub.subscribe('event.click.editable', function (msg, target) {
     )
 
     if (!$fieldset.is(':empty')) {
-        const $card = $('<div class="card-content">').append($fieldset);
-        $rpanel.find('.card.attributes').html($card);
+        $rpanel.find('.card.attributes').html($('<div class="card-content">').append($fieldset));
+    } else {
+        $rpanel.find('.card.attributes').html('');
     }
 
     $rpanel.find('>.actions').html($action);
