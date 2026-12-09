@@ -10,7 +10,7 @@ class Settings
     {
         $block_id = get('block_id');
 
-        $page_block = db()->table('page_block')->where('id', $block_id)->first(['path', 'setting']);
+        $page_block = db()->table('page_block')->where('id', $block_id)->first(['id', 'path', 'setting']);
         $page_block->setting = $page_block->setting ? json_decode2($page_block->setting) : [];
         $page_block->settings = [];
 

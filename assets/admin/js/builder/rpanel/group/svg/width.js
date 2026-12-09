@@ -6,7 +6,9 @@ export default function svgWidth(attrs = {}) {
     const $template = $(`
         <div class="field">
             <div class="input-group">
-                <span class="input-group-addon"><span class="input-group-text">图标宽度</span></span>
+                <span class="input-group-addon">
+                    <span class="input-group-text">图标宽度</span>
+                </span>
                 <input type="text" class="input text-right" name="svg_width" placeholder="" value="">
                 <span class="input-group-addon input-group-addon-end"><span class="input-group-text">px</span></span>
             </div>

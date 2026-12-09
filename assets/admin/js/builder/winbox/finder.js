@@ -14,7 +14,7 @@ export function open(url, title, callback) {
 			border: 6,
 			background: '#000',
 			overflow: true,
-			class: ['no-full', 'no-max', 'no-min'/*, 'footbar'*/],
+			class: ['no-full', 'no-max', 'no-min'],
 
 			oncreate() {
 				$(this.body).append('<div class="wb-loading">页面加载中...</div>');

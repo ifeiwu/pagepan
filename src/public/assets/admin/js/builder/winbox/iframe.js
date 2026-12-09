@@ -27,12 +27,7 @@
             border: 6,
             background: "#000",
             overflow: true,
-            class: [
-              "no-full",
-              "no-max",
-              "no-min"
-              /*, 'footbar'*/
-            ],
+            class: ["no-full", "no-max", "no-min"],
             oncreate: function() {
               $(this.body).append('<div class="wb-loading">\u9875\u9762\u52A0\u8F7D\u4E2D...</div>');
             },

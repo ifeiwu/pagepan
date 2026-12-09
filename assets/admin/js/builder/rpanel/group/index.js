@@ -10,3 +10,5 @@ export { default as svgWidth } from './svg/width.js';
 export { default as svgHref } from './svg/href.js';
 
 export { default as finder } from './finder.js';
+
+export { default as textarea } from './textarea.js';

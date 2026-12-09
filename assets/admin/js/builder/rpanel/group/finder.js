@@ -5,11 +5,11 @@ export default function finder(attrs = {}) {
 	// 组件配置
 	const {
 		placeholder = '',
-		height,
+		height = '35px',
 		name,
 		value = '',
 		filetype = '',
-		update = () => {}
+		onInput = () => {}
 	} = attrs;
 
 	// 创建组件模板
@@ -18,7 +18,7 @@ export default function finder(attrs = {}) {
             <label class="label"></label>
 
             <div class="input-group">
-                <textarea class="textarea" placeholder="https://"></textarea>
+                <textarea class="textarea text-xs" placeholder="https://"></textarea>
 
                 <span class="input-group-addon input-group-addon-block-end">
                     <button type="button" name="finder" class="btn btn-xs btn-ghost ml-auto" title="选择文件">
@@ -70,14 +70,14 @@ export default function finder(attrs = {}) {
 
 	// 处理输入内容并通知外部更新
 	$textarea.on('input', function () {
-		let content = this.value;
+		let value = this.value;
 
 		// 普通 URL 不需要处理，SVG 内容进行简单格式整理
-		if (!content.includes('%')) {
-			content = encodeSVG(content);
+		if (!value.includes('%')) {
+			value = encodeSVG(value);
 		}
 
-		update(content);
+		onInput(value, this);
 	});
 
 	// 打开文件选择器

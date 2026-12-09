@@ -389,12 +389,7 @@
         border: 6,
         background: "#000",
         overflow: true,
-        class: [
-          "no-full",
-          "no-max",
-          "no-min"
-          /*, 'footbar'*/
-        ],
+        class: ["no-full", "no-max", "no-min"],
         oncreate() {
           $(this.body).append('<div class="wb-loading">\u9875\u9762\u52A0\u8F7D\u4E2D...</div>');
         },
@@ -526,11 +521,11 @@
   function finder(attrs = {}) {
     const {
       placeholder = "",
-      height,
+      height = "35px",
       name,
       value = "",
       filetype = "",
-      update = () => {
+      onInput = () => {
       }
     } = attrs;
     const $template = $(`
@@ -538,7 +533,7 @@
             <label class="label"></label>
 
             <div class="input-group">
-                <textarea class="textarea" placeholder="https://"></textarea>
+                <textarea class="textarea text-xs" placeholder="https://"></textarea>
 
                 <span class="input-group-addon input-group-addon-block-end">
                     <button type="button" name="finder" class="btn btn-xs btn-ghost ml-auto" title="\u9009\u62E9\u6587\u4EF6">
@@ -574,11 +569,11 @@
       return data.replace(/"/g, "'").replace(/>\s+</g, "><").replace(/\s{2,}/g, " ");
     }
     $textarea.on("input", function() {
-      let content = this.value;
-      if (!content.includes("%")) {
-        content = encodeSVG(content);
+      let value2 = this.value;
+      if (!value2.includes("%")) {
+        value2 = encodeSVG(value2);
       }
-      update(content);
+      onInput(value2, this);
     });
     $finder.on("click", function(e) {
       e.preventDefault();
@@ -648,8 +643,8 @@
   // assets/admin/js/builder/rpanel/group/img/src.js
   function imgSrc(attrs = {}) {
     const target = attrs.target;
-    const picture2 = createPicture(target);
-    const image = picture2.getPicture();
+    const picture = createPicture(target);
+    const image = picture.getPicture();
     return finder({
       label: "\u56FE\u7247\u5730\u5740",
       placeholder: "https://domain/*.png or *.jpg",
@@ -658,9 +653,9 @@
       filetype: "image",
       update: function(value) {
         if (value) {
-          picture2.setPicture(value);
+          picture.setPicture(value);
         } else {
-          picture2.removePicture();
+          picture.removePicture();
           import_pubsub_js.default.publish("event.click.editable", target);
         }
       }
@@ -757,10 +752,10 @@
   function open2(url, title, value, onSaveCallback, onCloseCallback) {
     WinBox.stack().forEach((winbox2) => winbox2.close());
     let value2 = value;
-    let iframe;
+    let iframe2;
     const messageHandler = function(e) {
-      if (e.data?.loaded === true && iframe?.contentWindow) {
-        iframe.contentWindow.setValue(value2);
+      if (e.data?.loaded === true && iframe2?.contentWindow) {
+        iframe2.contentWindow.setValue(value2);
       }
     };
     const winbox = new WinBox(title || "\u7F16\u8F91\u5185\u5BB9", {
@@ -795,7 +790,7 @@
         const $saveClose = $footbar.find("#save_close");
         $save.on("click", function(e, type) {
           $save.add($saveClose).prop("disabled", true);
-          const value3 = iframe.contentWindow.getValue();
+          const value3 = iframe2.contentWindow.getValue();
           onSaveCallback?.(value3, $save, $saveClose);
           if (type === "close") {
             winbox.close();
@@ -807,7 +802,7 @@
       },
       // iframe 加载完成后绑定消息监听
       onload: function() {
-        iframe = this;
+        iframe2 = this;
         window.addEventListener("message", messageHandler);
       },
       // 窗口关闭时清理资源
@@ -896,7 +891,9 @@
     const $template = $(`
         <div class="field">
             <div class="input-group">
-                <span class="input-group-addon"><span class="input-group-text">\u56FE\u6807\u5BBD\u5EA6</span></span>
+                <span class="input-group-addon">
+                    <span class="input-group-text">\u56FE\u6807\u5BBD\u5EA6</span>
+                </span>
                 <input type="text" class="input text-right" name="svg_width" placeholder="" value="">
                 <span class="input-group-addon input-group-addon-end"><span class="input-group-text">px</span></span>
             </div>
@@ -990,6 +987,47 @@
     }
   });
 
+  // assets/admin/js/builder/rpanel/group/textarea.js
+  function textarea_default(attrs = {}) {
+    let {
+      isbase64,
+      placeholder = "https://",
+      height = "35px",
+      name,
+      value,
+      onInput = () => {
+      }
+    } = attrs;
+    const $template = $(`
+        <div class="field">
+            <label class="label"></label>
+            <textarea class="textarea text-xs" placeholder="https://"></textarea>
+        </div>
+    `);
+    $template.attr("setting", name);
+    $template.find(".label").text(attrs.label || "");
+    const $textarea = $template.find("textarea");
+    $textarea.attr({
+      placeholder
+    }).css("max-height", height);
+    if (value && isbase64 === true) {
+      value = Base64.decode(value);
+    }
+    $textarea.val(value || "");
+    $textarea.on("input", function() {
+      let value2 = this.value;
+      if (value2 && isbase64 === true) {
+        value2 = Base64.encode(value2);
+      }
+      onInput(value2, this);
+    });
+    return $template;
+  }
+  var init_textarea = __esm({
+    "assets/admin/js/builder/rpanel/group/textarea.js"() {
+    }
+  });
+
   // assets/admin/js/builder/rpanel/group/index.js
   var init_group = __esm({
     "assets/admin/js/builder/rpanel/group/index.js"() {
@@ -1002,6 +1040,56 @@
       init_width();
       init_href3();
       init_finder2();
+      init_textarea();
+    }
+  });
+
+  // assets/admin/js/builder/rpanel/setting.js
+  function save(element, options = {}) {
+    const {
+      delay = 500,
+      url = "/admin/builder/page/setting/save",
+      data = {},
+      method = "POST",
+      onSaved = () => {
+      }
+    } = options;
+    if (!element) return;
+    let queue = queues.get(element);
+    if (!queue) {
+      queue = { timer: null, saving: false, pending: null, saved: null };
+      queues.set(element, queue);
+    }
+    queue.pending = { url, data: { ...data }, method, onSaved };
+    clearTimeout(queue.timer);
+    queue.timer = setTimeout(function execute() {
+      if (queue.saving || !queue.pending) return;
+      const current = queue.pending;
+      queue.pending = null;
+      if (current.data.value === queue.saved) return;
+      queue.saving = true;
+      $.ajax({
+        url: current.url,
+        type: current.method,
+        data: current.data
+      }).done((response) => {
+        queue.saved = current.data.value;
+        current.onSaved(response, current.data.value);
+        if (response.code === 0) {
+          iframe.contentWindow.location.reload();
+        } else {
+          sp.toast.error(response.message, { position: "top-center" });
+        }
+      }).always(() => {
+        queue.saving = false;
+        if (queue.pending) execute();
+      });
+    }, delay);
+  }
+  var queues;
+  var init_setting = __esm({
+    "assets/admin/js/builder/rpanel/setting.js"() {
+      queues = /* @__PURE__ */ new WeakMap();
     }
   });
 
@@ -1011,8 +1099,10 @@
       var import_pubsub_js2 = __toESM(require_pubsub());
       init_action();
       init_group();
+      init_setting();
       $rpanel = $(".pb-rpanel");
       import_pubsub_js2.default.subscribe("event.click.block", function(msg, target) {
+        $rpanel.find(".card.settings").empty();
         $rpanel.find(".card.attributes").empty();
         const $action = $('<ul class="grid grid-cols-6 p-2">');
         $action.append(
@@ -1022,33 +1112,40 @@
         $rpanel.find(">.actions").html($action);
       });
       import_pubsub_js2.default.subscribe("event.click.block-php", function(msg, target) {
+        $rpanel.find(".card.attributes").empty();
         const $target = $(target);
         const block_id = $target.data("blockId");
         const $fieldset = $('<div class="field-group">');
         $.get("/admin/builder/page/settings", { "block_id": block_id }, function(res) {
           if (res.code === 0) {
             let block = res.data;
+            let block_id2 = block.id;
             let setting = block.setting;
             let settings = block.settings;
-            for (const key in settings) {
-              let _setting = settings[key];
-              switch (_setting.type) {
+            for (const name in settings) {
+              let field = settings[name];
+              console.log(field.type);
+              switch (field.type) {
                 case "finder":
-                  console.log(key, setting[key]);
                   $fieldset.append(
                     finder({
-                      label: _setting.label,
+                      label: field.label,
                       placeholder: "https://domain/*.png or *.jpg",
-                      height: "35px",
-                      value: "",
-                      filetype: _setting.file,
-                      update: function(value) {
-                        if (value) {
-                          picture.setPicture(value);
-                        } else {
-                          picture.removePicture();
-                          import_pubsub_js2.default.publish("event.click.editable", target);
-                        }
+                      value: setting[name],
+                      filetype: field.file,
+                      onInput: function(value, textarea) {
+                        save(textarea, { data: { block_id: block_id2, name, value } });
+                      }
+                    })
+                  );
+                  break;
+                case "textarea":
+                  $fieldset.append(
+                    textarea_default({
+                      label: field.label,
+                      value: setting[name],
+                      onInput: function(value, textarea) {
+                        save(textarea, { data: { block_id: block_id2, name, value } });
                       }
                     })
                   );
@@ -1056,7 +1153,6 @@
               }
             }
             if (!$fieldset.is(":empty")) {
-              console.log($rpanel.find(".card.settings"));
               $rpanel.find(".card.settings").html($('<div class="card-content">').append($fieldset));
             } else {
               $rpanel.find(".card.settings").html("");
@@ -1065,6 +1161,7 @@
         });
       });
       import_pubsub_js2.default.subscribe("event.click.editable", function(msg, target) {
+        $rpanel.find(".card.settings").empty();
         const $fieldset = $('<div class="field-group">');
         const $action = $('<ul class="grid grid-cols-6 p-2">');
         const tagname = target.tagName.toLocaleUpperCase();
