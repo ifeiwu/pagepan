@@ -30,11 +30,12 @@ Route::group('/{path:(?!(?:' . $exclude . ')(?:/|$))(?!.*\.[^/]+$).*}', function
         return response('cid/'.$cid);
     });
 
-    Route::any('/category/{cid:\d+}/page/{pagenum:\d+}', function (Request $request, $cid, $pagenum) {
+    Route::any('/category/{cid:\w+}/page/{pagenum:\d+}', function (Request $request, $cid, $pagenum) {
+
         return response('cid/'.$cid.'/'.$pagenum);
     });
 
-    Route::any('/tag/{id:\w+}', function (Request $request, $tag) {
+    Route::any('/tag/{tag:\w+}', function (Request $request, $tag) {
         return response('tag/'.$tag);
     });
 

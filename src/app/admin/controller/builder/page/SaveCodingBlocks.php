@@ -96,7 +96,7 @@ class SaveCodingBlocks
             }
 
             $rows[] = [
-                'id' => uniqid($page_id),
+                'id' => uniqid(),
                 'page_id' => $page_id,
                 'sort' => $sort,
                 'type' => $type,

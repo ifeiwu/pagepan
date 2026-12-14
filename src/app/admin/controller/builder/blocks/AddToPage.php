@@ -39,7 +39,7 @@ class AddToPage
         $now = date('Y-m-d H:i:s');
 
         $db->table('page_block')->insert([
-            'id' => uniqid($page_id),
+            'id' => uniqid(),
             'page_id' => $page_id,
             'type' => $block->type,
             'path' => $block_path,

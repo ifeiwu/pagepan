@@ -4,6 +4,81 @@ $config = array (
   'path' => '',
   'setting' => 
   array (
+    'repo.path' => 'pagepan-com/blocks',
+    'dataset.id' => '1',
+    'dataset.table' => 'dataset_work',
+    'dataset.perpage' => '2',
+    'dataset.limit' => false,
+    'component.class' => 'py-15',
+    'container.class' => 'container container-2xl',
+    'category.alias' => '009',
+    'category.class' => 'mb-18 mb-20-lg',
+    'component.gridview' => '001',
+    'pagination.alias' => '001',
+  ),
+);?>
+<section class="py-4 lg:py-6" data-block="">
+    <div class="container-lg">
+        <?php $setting = $config['setting']; ?>
+        <?php
+        $dataset = dataset($setting);
+        $paginate = $dataset->paginate();
+        $total = $paginate->total();
+        $this->component('gridview', $config, ['items' => $paginate->items()]);
+        ?>
+
+
+ 
+        <nav class="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <!-- 数据统计 -->
+            <p class="text-muted-foreground">
+                显示 <span class="font-medium text-foreground">1-10</span>
+                条，共 <span class="font-medium text-foreground">128</span> 条
+            </p>
+
+            <!-- 分页按钮 -->
+            <div class="pagination flex items-center gap-1">
+                <?php
+                $html = '';
+                $paginator = $dataset->paginator($total);
+        
+                if ($paginator->getPrevPage()) {
+                    $html .= '<a href="' . $paginator->getPrevUrl() . '" class="inline-flex h-8 items-center gap-1 rounded-md border px-3 hover:bg-accent">上一页</a>';
+                } else {
+                    $html .= '<a aria-disabled="true" class="pointer-events-none inline-flex h-8 items-center gap-1 rounded-md border px-3 text-muted-foreground opacity-50">上一页</a>';
+                }
+        
+                foreach ($paginator->getPages() as $page) {
+                    $num = $page['num'];
+                    $page_url = $paginator->getPageUrl($num);
+                    if (is_int($num)) {
+                        $cls = $page['isCurrent'] ? ' bg-primary text-primary-foreground' : ' hover:bg-accent';
+                        $html .= '<a href="' . $page_url . '" class="flex size-8 items-center justify-center rounded-md' . $cls . '">' . $num . '</a>';
+                    } else {
+                        $html .= '<span class="px-2 text-muted-foreground">' . $num . '</span>';
+                    }
+                }
+                
+
+                if ($paginator->getNextPage()) {
+                    $html .= '<a href="' . $paginator->getNextUrl() . '" class="inline-flex h-8 items-center gap-1 rounded-md border px-3 hover:bg-accent">下一页</a>';
+                } else {
+                    $html .= '<a aria-disabled="true" class="pointer-events-none inline-flex h-8 items-center gap-1 rounded-md border px-3 text-muted-foreground opacity-50">下一页</a>';
+                }
+
+                echo $html;
+                ?>
+            </div>
+        </nav>
+
+    </div>
+</section>
+<?php
+$config = array (
+  'type' => 'php',
+  'path' => '',
+  'setting' => 
+  array (
     'component.logo.image' => '/files/swallow.png',
     'component.logo.url' => '/8899',
     'component.navbar.item' => '001',
@@ -28,33 +103,6 @@ $config = array (
                 ?>
             </div>
         </div>
-    </div>
-</section>
-<?php
-$config = array (
-  'type' => 'php',
-  'path' => '',
-  'setting' => 
-  array (
-    'repo.path' => 'pagepan-com/blocks',
-    'dataset.id' => '1',
-    'dataset.table' => 'dataset_work',
-    'dataset.limit' => false,
-    'component.class' => 'py-15',
-    'container.class' => 'container container-2xl',
-    'category.alias' => '009',
-    'category.class' => 'mb-18 mb-20-lg',
-    'component.gridview' => '001',
-    'pagination.alias' => '001',
-  ),
-);?>
-<section class="py-4 lg:py-6" data-block="">
-    <div class="container-lg">
-        <?php $setting = $config['setting']; ?>
-        <?php
-        $items = db()->table($setting['dataset.table'])->where('dataset_id', $setting['dataset.id'])->where('state', 1)->get();
-        $this->component('gridview', $config, ['items' => $items]);
-        ?>
     </div>
 </section>
 <section class="py-5 sm:py-10" data-block="">

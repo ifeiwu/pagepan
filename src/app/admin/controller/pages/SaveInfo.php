@@ -34,23 +34,16 @@ class SaveInfo
 
         if ($id) {
             $db->table('page')->where('id', $id)->update($row);
-            $target = "#page_$id";
-            $action = 'replace';
         } else {
             $page = $db->table('page')->where('path', $path)->first(['title', 'path']);
             if ($page) {
                 throw new DatastarAlertException("路径 {$path} 已被「{$page->title}」页面占用，请更换其它路径。");
             }
             $id = $db->table('page')->insertGetId($row);
-            $target = '#pages';
-            $action = 'prepend';
         }
 
-        $page = $db->table('page')->where('id', $id)->first();
-        $html = view2()->render('pages/item-li', ['items' => [$page]]);
-
         $ds = datastar();
-        $ds->$action($html, $target);
+        $ds->event('reload', [], '#dataview');
         $ds->script('EditModal.close()');
         $ds->close();
     }

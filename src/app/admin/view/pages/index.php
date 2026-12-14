@@ -3,12 +3,13 @@
 <div class="flex flex-col h-full">
     <div class="flex p-7 pb-1">
         <div>
-            <div class="flex gap-2"
+            <div id="dataview" class="flex gap-2"
                  data-signals="{group_id:''}"
                  data-indicator="fetching"
                  data-init="@get('/admin/pages/query')"
                  data-on-signal-patch-filter='{include:/^(kword|group_id)$/}'
-                 data-on-signal-patch="@get('/admin/pages/query',{filterSignals:{include:/^(kword|group_id)$/}})">
+                 data-on-signal-patch="@get('/admin/pages/query',{filterSignals:{include:/^(kword|group_id)$/}})"
+                 data-on:reload="@get('/admin/pages/query')">
                 <div>
                     <div class="input-group w-full">
                         <input type="text" class="input" placeholder="搜索页面"

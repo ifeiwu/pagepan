@@ -22,7 +22,7 @@ class SaveBlocksSorted
                 ->where('page_id', $page_id)
                 ->where('id', $id)
                 ->update([
-                    'id' => uniqid($page_id),
+                    'id' => uniqid(),
                     'sort' => $sort,
                     'updated' => date('Y-m-d H:i:s')
                 ]) === 0) {
