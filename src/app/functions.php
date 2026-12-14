@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\Connection;
+use support\Dataset;
 use support\Datastar;
 use support\View2;
 
@@ -43,6 +44,11 @@ function view2(): View2
 function db($conn_name = 'default'): Connection
 {
     return \support\Db::connection($conn_name);
+}
+
+function dataset($setting): Dataset
+{
+    return new Dataset($setting);
 }
 
 function datastar(array $headers = []): Datastar

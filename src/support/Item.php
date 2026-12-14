@@ -228,7 +228,7 @@ class Item
      */
     public function getFileURL(string $name, string $prefix = '', bool $iscache = true, bool $isfull = false): string
     {
-        $pattern = '/^(https?:\/\/|\/\/)/i';
+        $pattern = '/^(https?:\/\/|\/)/i';
         if (preg_match($pattern, $name)) {
             $filepath = $name;
         } else {
@@ -270,9 +270,9 @@ class Item
             else {
                 $link = json_decode($link, true);
                 if (empty($link['url'])) {
-                    $setting_link_url = $this->setting['dataview.link.url'];
+                    $setting_link_url = $this->setting['dataview.link.url'] ?? '';
                     if (empty($setting_link_url)) {
-                        $join_alias = $this->setting['join.alias'];
+                        $join_alias = $this->setting['join.alias'] ?? '';
                         $link_url = $join_alias ? $this->parseUrlItemParams($join_alias . '/id/[item.id].html') : 'javascript:;';
                     } else {
                         $link_url = $this->parseUrlItemParams($setting_link_url);
@@ -289,7 +289,7 @@ class Item
 
         return [
             'url' => $link_url,
-            'target' => $link_target ?: $this->setting['dataview.link.target'],
+            'target' => $link_target ?: $this->setting['dataview.link.target'] ?? '',
             'title' => $link_title,
             'link_title' => $link_title,
             'link_url' => $link_url,
