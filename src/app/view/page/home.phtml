@@ -5,6 +5,7 @@ $config = array (
   'setting' => 
   array (
     'component.pagination' => '002',
+    'component.category' => '001',
     'repo.path' => 'pagepan-com/blocks',
     'dataset.id' => '1',
     'dataset.table' => 'dataset_work',
@@ -12,8 +13,6 @@ $config = array (
     'dataset.limit' => false,
     'component.class' => 'py-15',
     'container.class' => 'container container-2xl',
-    'category.alias' => '009',
-    'category.class' => 'mb-18 mb-20-lg',
     'component.gridview' => '001',
   ),
 );?>
@@ -22,16 +21,51 @@ $config = array (
         <?php $setting = $config['setting']; ?>
         <?php
         $dataset = dataset($setting);
+
+        //$this->component('category', $config, ['items' => $dataset->categorys()]);
+
         $paginate = $dataset->paginate();
         $total = $paginate->total();
+    
         $this->component('gridview', $config, ['items' => $paginate->items()]);
-        $paginator = $dataset->paginator(60);
         ?>
 
-        <div class="py-5">
-            <?php $this->component('pagination', $config, ['paginator' => $dataset->paginator(60)]);?>
-        </div>
+<ul class="flex flex-wrap items-center gap-2 [&>li>a]:block [&>li>a]:rounded-full [&>li>a]:bg-gray-100 [&>li>a]:px-4 [&>li>a]:py-1.5 [&>li>a]:text-sm [&>li>a]:leading-5 [&>li>a]:text-gray-900 [&>li>a]:transition-colors [&>li>a:hover]:bg-gray-200 [&>li[active]>a]:!bg-red-700 [&>li[active]>a]:!text-white">
+    <?php
+    $items = $dataset->categorys();
 
+    $request = request();
+    $get_path = $request->route?->param('path', '') ?? '';
+    $get_cid = $request->route?->param('category_id', 'all') ?? 'all';
+    $get_tag = $request->route?->param('tag', '') ?? '';
+
+    $alltext = $this->setting['category.alltext'] ?? '';
+    $allicon = $this->setting['category.allicon'] ?? '';
+    if ($alltext != '-' && $items) {
+        array_unshift($items, (object)['id' => null, 'title' => $alltext ?: '全部', 'icon' => $allicon ?: '']);
+    }
+
+    foreach ($items as $item):
+        $id = $item->id;
+        $item = new \support\Item($item);
+
+        if ($id) {
+            $url = "/$get_path/category/$id";
+            $active = $id == $get_cid ? 'active' : '';
+        } else {
+            $url = "/$get_path";
+            $active = ('all' == $get_cid && ! $get_tag) ? 'active' : '';
+        }
+    ?>
+    <li <?= $active ?>>
+        <a href="<?= $url ?>"><?= $item->getTitle() ?></a>
+    </li>
+    <?php endforeach; ?>
+</ul>
+
+        <div class="py-5">
+            <?php $this->component('pagination', $config, ['paginator' => $dataset->paginator($total)]);?>
+        </div>
     </div>
 </section>
 <?php

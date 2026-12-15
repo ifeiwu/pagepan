@@ -74,9 +74,8 @@ class Publish
                 // 保护 PHP 代码，避免 HTML 解析器破坏 PHP 语法
                 $php = [];
                 $content = preg_replace_callback('/<\?(?:php|=)[\s\S]*?\?>/i', function ($matches) use (&$php) {
-                    $key = '__PHP_BLOCK_' . count($php) . '__';
+                    $key = '__php_' . bin2hex(random_bytes(12)) . '_' . count($php) . '__';
                     $php[$key] = $matches[0];
-
                     return $key;
                 }, $content);
 

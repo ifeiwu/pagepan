@@ -43,29 +43,25 @@ class Dataset
         $this->category_id = $request->route?->param('category_id', 'all') ?? '';
         $this->tag = $request->route?->param('tag', '') ?? '';
         $this->pagenum = $request->route?->param('pagenum', 1) ?? 1;
-    }
 
-    public function select(): ?Builder
-    {
         $this->builder = $this->db->table($this->table)
             ->where('dataset_id', $this->dataset_id)
             ->where('state', 1);
+    }
 
+    public function categorys(): array
+    {
+        return $this->builder->where('type', 2)->get()->toArray();
+    }
+
+    public function paginate($columns = ['*']): LengthAwarePaginator
+    {
         if (is_numeric($this->category_id)) {
             $this->builder->where('pid', $this->category_id);
         }
 
         if ($this->tag) {
             $this->builder->whereIn('tags', [$this->tag]);
-        }
-
-        return $this->builder;
-    }
-
-    public function paginate($columns = ['*']): LengthAwarePaginator
-    {
-        if (!$this->builder) {
-            $this->select();
         }
 
         return $this->builder->paginate($this->perpage, $columns, 'page', $this->pagenum);

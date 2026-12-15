@@ -8,11 +8,11 @@ class Item
 
     public array $setting = [];
 
-    public function __construct($item) {
+    public function __construct(mixed $item) {
         $this->item = (array)$item;
     }
 
-    public function setSetting($setting = []): void
+    public function setSetting(array $setting = []): void
     {
         $this->setting = $setting ?? [];
     }
@@ -108,12 +108,13 @@ class Item
      */
     public function getCategoryUrl(): string
     {
-        $link_url = $this->setting['category.link.url'];
+        $link_url = $this->setting['category.link.url'] ?? '';
         if ($link_url !== false) {
             if (is_string($link_url)) {
                 return $this->parseUrlGetParams($link_url);
             } else {
-                return helper('db/getPageAlias') . '/category/' . $this->item['id'] . '.html';
+                $page_path = request()->route?->param('path', '') ?? '';
+                return  "/$page_path/category/{$this->item['id']}";
             }
         } else {
             return 'javascript:;';
