@@ -15,40 +15,65 @@ class Dataset
 
     protected array $setting = [];
 
+    protected string $table;
+
     protected int $perpage;
+
+    protected int $dataset_id;
+
+    protected int $pagenum;
+
+    protected string $page_path;
+
+    protected mixed $category_id;
+
+    protected string $tag;
 
     public function __construct($setting)
     {
-        $this->setting = $setting;
+        $this->db = db();
 
+        $this->setting = $setting;
+        $this->table = $this->setting['dataset.table'];
+        $this->dataset_id = $this->setting['dataset.id'];
         $this->perpage = $this->setting['dataset.perpage'] ?? 10;
 
-        $this->db = db();
+        $request = request();
+        $this->page_path = $request->route?->param('path', '') ?? '';
+        $this->category_id = $request->route?->param('category_id', 'all') ?? '';
+        $this->tag = $request->route?->param('tag', '') ?? '';
+        $this->pagenum = $request->route?->param('pagenum', 1) ?? 1;
     }
 
-    public function builder(): Builder
+    public function select(): ?Builder
     {
-        $this->builder = $this->db->table($this->setting['dataset.table'])
-            ->where('dataset_id', $this->setting['dataset.id'])
+        $this->builder = $this->db->table($this->table)
+            ->where('dataset_id', $this->dataset_id)
             ->where('state', 1);
+
+        if (is_numeric($this->category_id)) {
+            $this->builder->where('pid', $this->category_id);
+        }
+
+        if ($this->tag) {
+            $this->builder->whereIn('tags', [$this->tag]);
+        }
 
         return $this->builder;
     }
 
-    public function paginate($pagenum = 1, $columns = ['*']): LengthAwarePaginator
+    public function paginate($columns = ['*']): LengthAwarePaginator
     {
         if (!$this->builder) {
-            $this->builder();
+            $this->select();
         }
 
-        return $this->builder->paginate($this->perpage, $columns, 'page', $pagenum);
+        return $this->builder->paginate($this->perpage, $columns, 'page', $this->pagenum);
     }
 
-    public function paginator($total, $pagenum = 1): Paginator
+    public function paginator($total): Paginator
     {
-        $get_cid = request()->get('cid', 'all');
-        $page_path = request()->path();
-        $paginator = new Paginator($total, $this->perpage, $pagenum, $page_path . '/category/' . $get_cid . '/page/(:num)');
+        $paginator = new Paginator($total, $this->perpage, $this->pagenum, "/$this->page_path/category/$this->category_id/page/(:num)");
         $paginator->setMaxPagesToShow(5);
 
         return $paginator;
