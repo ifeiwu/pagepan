@@ -4,6 +4,7 @@ $config = array (
   'path' => '',
   'setting' => 
   array (
+    'component.pagination' => '002',
     'repo.path' => 'pagepan-com/blocks',
     'dataset.id' => '1',
     'dataset.table' => 'dataset_work',
@@ -14,22 +15,21 @@ $config = array (
     'category.alias' => '009',
     'category.class' => 'mb-18 mb-20-lg',
     'component.gridview' => '001',
-    'component.pagination' => '002',
   ),
 );?>
 <section class="py-4 lg:py-6" data-block="">
-    <div class="container-lg">
+    <div class="container-md">
         <?php $setting = $config['setting']; ?>
         <?php
         $dataset = dataset($setting);
         $paginate = $dataset->paginate();
         $total = $paginate->total();
         $this->component('gridview', $config, ['items' => $paginate->items()]);
-        $paginator=$dataset->paginator($total)
+        $paginator = $dataset->paginator(60);
         ?>
 
-        <div class="mt-10">
-            <?php $this->component('pagination', $config, ['paginator' => $dataset->paginator($total)]);?>
+        <div class="py-5">
+            <?php $this->component('pagination', $config, ['paginator' => $dataset->paginator(60)]);?>
         </div>
 
     </div>

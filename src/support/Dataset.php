@@ -74,7 +74,7 @@ class Dataset
     public function paginator($total): Paginator
     {
         $paginator = new Paginator($total, $this->perpage, $this->pagenum, "/$this->page_path/category/$this->category_id/page/(:num)");
-        $paginator->setMaxPagesToShow(5);
+        $paginator->setMaxPagesToShow(4);
 
         return $paginator;
     }
