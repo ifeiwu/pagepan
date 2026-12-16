@@ -108,13 +108,13 @@ class Item
      */
     public function getCategoryUrl(): string
     {
-        $link_url = $this->setting['category.link.url'] ?? '';
+        $link_url = $this->setting['category.link.url'] ?? null;
         if ($link_url !== false) {
             if (is_string($link_url)) {
                 return $this->parseUrlGetParams($link_url);
             } else {
-                $page_path = request()->route?->param('path', '') ?? '';
-                return  "/$page_path/category/{$this->item['id']}";
+                $route_path = context('route.path');
+                return  "/$route_path/category/{$this->item['id']}";
             }
         } else {
             return 'javascript:;';
@@ -299,7 +299,7 @@ class Item
     }
 
     /**
-     * URL 模板 $_GET 参数替换。
+     * URL 模板 get() 参数替换。
      * @param $url string products?cid=[get.cid]&title=[get.title]
      * @return string
      */
@@ -310,7 +310,7 @@ class Item
             if (!empty($matches)) {
                 foreach ($matches as $matche) {
                     $name = $matche[1];
-                    $url = str_replace('[get.' . $name . ']', $_GET[$name], $url);
+                    $url = str_replace('[get.' . $name . ']', get($name), $url);
                 }
             }
         }
@@ -327,10 +327,9 @@ class Item
         if (!empty($url)) {
             preg_match_all("/\[item\.(\w*?)]/i", $url, $matches, PREG_SET_ORDER);
             if (!empty($matches)) {
-                $item = $this->item;
                 foreach ($matches as $value) {
                     $name = $value[1];
-                    $url = str_replace("[item.{$name}]", $item[$name], $url);
+                    $url = str_replace("[item.{$name}]", $this->item[$name], $url);
                 }
             }
         }

@@ -4,8 +4,8 @@ $config = array (
   'path' => '',
   'setting' => 
   array (
-    'component.pagination' => '002',
-    'component.category' => '001',
+    'component.pagination' => '001',
+    'component.category' => '023',
     'repo.path' => 'pagepan-com/blocks',
     'dataset.id' => '1',
     'dataset.table' => 'dataset_work',
@@ -17,54 +17,19 @@ $config = array (
   ),
 );?>
 <section class="py-4 lg:py-6" data-block="">
-    <div class="container-md">
-        <?php $setting = $config['setting']; ?>
-        <?php
-        $dataset = dataset($setting);
-
-        //$this->component('category', $config, ['items' => $dataset->categorys()]);
-
-        $paginate = $dataset->paginate();
-        $total = $paginate->total();
-    
-        $this->component('gridview', $config, ['items' => $paginate->items()]);
-        ?>
-
-<ul class="flex flex-wrap items-center gap-2 [&>li>a]:block [&>li>a]:rounded-full [&>li>a]:bg-gray-100 [&>li>a]:px-4 [&>li>a]:py-1.5 [&>li>a]:text-sm [&>li>a]:leading-5 [&>li>a]:text-gray-900 [&>li>a]:transition-colors [&>li>a:hover]:bg-gray-200 [&>li[active]>a]:!bg-red-700 [&>li[active]>a]:!text-white">
     <?php
-    $items = $dataset->categorys();
-
-    $request = request();
-    $get_path = $request->route?->param('path', '') ?? '';
-    $get_cid = $request->route?->param('category_id', 'all') ?? 'all';
-    $get_tag = $request->route?->param('tag', '') ?? '';
-
-    $alltext = $this->setting['category.alltext'] ?? '';
-    $allicon = $this->setting['category.allicon'] ?? '';
-    if ($alltext != '-' && $items) {
-        array_unshift($items, (object)['id' => null, 'title' => $alltext ?: '全部', 'icon' => $allicon ?: '']);
-    }
-
-    foreach ($items as $item):
-        $id = $item->id;
-        $item = new \support\Item($item);
-
-        if ($id) {
-            $url = "/$get_path/category/$id";
-            $active = $id == $get_cid ? 'active' : '';
-        } else {
-            $url = "/$get_path";
-            $active = ('all' == $get_cid && ! $get_tag) ? 'active' : '';
-        }
+        $setting = $config['setting'];
+        $dataset = dataset($setting);
+        $paginate = $dataset->paginate();
     ?>
-    <li <?= $active ?>>
-        <a href="<?= $url ?>"><?= $item->getTitle() ?></a>
-    </li>
-    <?php endforeach; ?>
-</ul>
+    <div class="container-md">
+        <div class="py-5">
+            <?php $this->component('category', $config, ['items' => $dataset->categorys()]) ?>
+        </div>
+        <?php $this->component('gridview', $config, ['items' => $paginate->items()]) ?>
 
         <div class="py-5">
-            <?php $this->component('pagination', $config, ['paginator' => $dataset->paginator($total)]);?>
+            <?php $this->component('pagination', $config, ['paginator' => $dataset->paginator($paginate->total())]) ?>
         </div>
     </div>
 </section>

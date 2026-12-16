@@ -3,15 +3,12 @@
 namespace support;
 
 use Illuminate\Database\Connection;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use JasonGrimes\Paginator;
 
 class Dataset
 {
     protected Connection $db;
-
-    protected ?Builder $builder = null;
 
     protected array $setting = [];
 
@@ -21,13 +18,13 @@ class Dataset
 
     protected int $dataset_id;
 
-    protected int $pagenum;
+    protected int $route_page;
 
-    protected string $page_path;
+    protected string $route_path;
 
-    protected mixed $category_id;
+    protected mixed $route_cid;
 
-    protected string $tag;
+    protected string $route_tag;
 
     public function __construct($setting)
     {
@@ -38,38 +35,43 @@ class Dataset
         $this->dataset_id = $this->setting['dataset.id'];
         $this->perpage = $this->setting['dataset.perpage'] ?? 10;
 
-        $request = request();
-        $this->page_path = $request->route?->param('path', '') ?? '';
-        $this->category_id = $request->route?->param('category_id', 'all') ?? '';
-        $this->tag = $request->route?->param('tag', '') ?? '';
-        $this->pagenum = $request->route?->param('pagenum', 1) ?? 1;
-
-        $this->builder = $this->db->table($this->table)
-            ->where('dataset_id', $this->dataset_id)
-            ->where('state', 1);
+        $this->route_path = context('route.path');
+        $this->route_cid = context('route.cid');
+        $this->route_tag = context('route.tag');
+        $this->route_page = context('route.page');
     }
 
     public function categorys(): array
     {
-        return $this->builder->where('type', 2)->get()->toArray();
+        return $this->db->table($this->table)
+            ->where('dataset_id', $this->dataset_id)
+            ->where('state', 1)
+            ->where('type', 2)
+            ->where('pid', 0)
+            ->get()->toArray();
     }
 
     public function paginate($columns = ['*']): LengthAwarePaginator
     {
-        if (is_numeric($this->category_id)) {
-            $this->builder->where('pid', $this->category_id);
+        $builder = $this->db->table($this->table)
+            ->where('dataset_id', $this->dataset_id)
+            ->where('type', 1)
+            ->where('state', 1);
+
+        if (is_numeric($this->route_cid)) {
+            $builder->where('pid', $this->route_cid);
         }
 
-        if ($this->tag) {
-            $this->builder->whereIn('tags', [$this->tag]);
+        if ($this->route_tag) {
+            $builder->whereIn('tags', [$this->route_tag]);
         }
 
-        return $this->builder->paginate($this->perpage, $columns, 'page', $this->pagenum);
+        return $builder->paginate($this->perpage, $columns, 'page', $this->route_page);
     }
 
     public function paginator($total): Paginator
     {
-        $paginator = new Paginator($total, $this->perpage, $this->pagenum, "/$this->page_path/category/$this->category_id/page/(:num)");
+        $paginator = new Paginator($total, $this->perpage, $this->route_page, "/$this->route_path/category/$this->route_cid/page/(:num)");
         $paginator->setMaxPagesToShow(4);
 
         return $paginator;

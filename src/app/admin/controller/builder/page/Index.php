@@ -24,6 +24,14 @@ class Index
 
         context('site', $site);
         context('page', $page);
+        context('route', [
+            'path' => $page['path'],
+            'id' => '',
+            'cid' => 'all',
+            'tag' => '',
+            'search' => '',
+            'page' => 1
+        ]);
 
         $view = view2();
         $view->assign([
