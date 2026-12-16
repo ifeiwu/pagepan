@@ -22,6 +22,7 @@ class Index
         // 页面信息
         $page = (array)$db->table('page')->where('id', $page_id)->first();
 
+        context('isBuilder', true);
         context('site', $site);
         context('page', $page);
         context('route', [
@@ -80,6 +81,7 @@ class Index
                 if ($block->setting !== '') {
                     $conf = [
                         'type' => $block->type,
+                        'repo' => $block->repo,
                         'path' => $block->path,
                         'setting' => json_decode($block->setting, true, 512, JSON_THROW_ON_ERROR),
                     ];

@@ -172,7 +172,7 @@ class View2
         $component = str_replace('.', '/', $category) . "/$name";
 
         if ($name) {
-            echo $this->getComponent($setting['repo.path'], $component, array_merge(['config' => $config], ...$data));
+            echo $this->getComponent($config['repo'], $component, array_merge(['config' => $config], ...$data));
         } else {
             echo "Invalid content block component: $component";
         }

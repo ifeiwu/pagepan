@@ -42,6 +42,7 @@ class AddToPage
             'id' => uniqid(),
             'page_id' => $page_id,
             'type' => $block->type,
+            'repo' => $repo_path,
             'path' => $block_path,
             'setting' => $setting,
             'content' => file_get_contents("$full_path/block.php"),

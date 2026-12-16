@@ -206,6 +206,7 @@ class ClonePull
                 'type' => '',
                 'category' => $category,
                 'name' => basename(dirname($file)),
+//                'demodb' => isset($info['demodb']) ? json_encode($info['demodb']) : '',
                 'keywords' => $info['keywords'] ?? '',
                 'description' => $info['description'] ?? '',
                 'updated' => $info['updated'] ?? '',

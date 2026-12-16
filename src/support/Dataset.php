@@ -12,11 +12,11 @@ class Dataset
 
     protected array $setting = [];
 
-    protected string $table;
-
-    protected int $perpage;
+    protected string $dataset_table;
 
     protected int $dataset_id;
+
+    protected int $perpage;
 
     protected int $route_page;
 
@@ -26,14 +26,28 @@ class Dataset
 
     protected string $route_tag;
 
-    public function __construct($setting)
+    public function __construct($config)
     {
-        $this->db = db();
+        $this->setting = $config['setting'];
 
-        $this->setting = $setting;
-        $this->table = $this->setting['dataset.table'];
-        $this->dataset_id = $this->setting['dataset.id'];
-        $this->perpage = $this->setting['dataset.perpage'] ?? 10;
+        $this->dataset_table = $this->setting['dataset.table'] ?? null;
+        $this->dataset_id = intval($this->setting['dataset.id'] ?? 0);
+
+        if (!empty($this->dataset_table) && !empty($this->dataset_id)) {
+            $this->db = db();
+        } else {
+            $factory = new \Illuminate\Database\Connectors\ConnectionFactory(new \Illuminate\Container\Container());
+            $this->db = $factory->make([
+                'driver' => 'sqlite',
+                'database' => storage_path("repository/{$config['repo']}/demo.db"),
+                'prefix' => ''
+            ]);
+
+            $block_info = include storage_path("repository/{$config['repo']}/{$config['path']}/info.php");
+
+            $this->dataset_table = $block_info['demodb']['dataset.table'];
+            $this->dataset_id = $block_info['demodb']['dataset.id'];
+        }
 
         $this->route_path = context('route.path');
         $this->route_cid = context('route.cid');
@@ -43,7 +57,7 @@ class Dataset
 
     public function categorys(): array
     {
-        return $this->db->table($this->table)
+        return $this->db->table($this->dataset_table)
             ->where('dataset_id', $this->dataset_id)
             ->where('state', 1)
             ->where('type', 2)
@@ -53,7 +67,7 @@ class Dataset
 
     public function paginate($columns = ['*']): LengthAwarePaginator
     {
-        $builder = $this->db->table($this->table)
+        $builder = $this->db->table($this->dataset_table)
             ->where('dataset_id', $this->dataset_id)
             ->where('type', 1)
             ->where('state', 1);
@@ -65,6 +79,8 @@ class Dataset
         if ($this->route_tag) {
             $builder->whereIn('tags', [$this->route_tag]);
         }
+
+        $this->perpage = $this->setting['dataset.perpage'] ?? 10;
 
         return $builder->paginate($this->perpage, $columns, 'page', $this->route_page);
     }

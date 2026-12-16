@@ -29,7 +29,7 @@ class CopyCode
         $setting = null;
         if (is_file($setting_file)) {
             $setting = include $setting_file;
-            $setting['repo.path'] = $repo->path;
+//            $setting['repo.path'] = $repo->path;
             $setting = json_encode($setting);
         }
 
@@ -49,7 +49,8 @@ class CopyCode
         $node = $dom->querySelector('body>*');
 //        $node->setAttribute('data-block-id', $block->block_id);
 //        $node->setAttribute('data-block-type', $block->type);
-//        $node->setAttribute('data-block-path', $block_path);
+        $node->setAttribute('data-block-repo', $repo->path);
+        $node->setAttribute('data-block-path', $block_path);
         $setting && $node->setAttribute('data-block-setting', $setting);
 
         // 还原 PHP 代码

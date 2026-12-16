@@ -101,6 +101,7 @@ class Publish
                     $conf = [
                         'type' => $block->type,
                         'path' => $block->path,
+                        'repo' => $block->repo,
                         'setting' => json_decode($block->setting, true, 512, JSON_THROW_ON_ERROR),
                     ];
 

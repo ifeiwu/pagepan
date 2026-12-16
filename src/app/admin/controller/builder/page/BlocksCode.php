@@ -70,7 +70,8 @@ class BlocksCode
 
                 // 添加编辑器属性
 //                $node->setAttribute('data-block-id', $block->id);
-//                $node->setAttribute('data-block-path', $block->path);
+                $node->setAttribute('data-block-repo', $block->repo);
+                $node->setAttribute('data-block-path', $block->path);
 
                 if ($block->setting) {
                     $node->setAttribute('data-block-setting', $block->setting);
