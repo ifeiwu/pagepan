@@ -130,10 +130,9 @@ $pagevar = [
     <link href="/assets/css/main.css" rel="stylesheet">
 
     <style>
-        body[data-mode="design"]>* {
+        body[data-mode="design"]>[data-block-type=""] {
             outline: 1px dashed transparent;
             outline-offset: -1px;
-            border-radius: 2px;
             transition: outline-color .15s;
             &:hover {
                 outline-color: #94a3b8;
@@ -143,24 +142,29 @@ $pagevar = [
                 outline-offset: -2px;
             }
 
-            h1,h2,h3,h4,h5,h6,p,a,span,kbd,em,small,big,button,td,th,li,time,svg,img {
-                outline: 1px dashed transparent;
-                outline-offset: 2px;
-                border-radius: 2px;
-                cursor: text;
-                transition: outline-color .15s;
+            h1,h2,h3,h4,h5,h6,p,span,kbd,em,small,big,button,td,th,li,time,svg,img,
+            a:not(:has(img, svg)) {
+                &:not([data-editable]) {
+                    outline: 1px dashed transparent;
+                    outline-offset: 2px;
+                    cursor: text;
+                    border-radius: 1px;
+                    transition: outline-color .15s;
+                }
+
                 &:not([data-editable]):hover {
                     outline-color: #94a3b8;
                 }
+
                 &:empty::before {
-                    content: '点击编辑内容';
-                    color: #94a3b8;
+                    content: '';
                     pointer-events: none;
                 }
             }
 
             [data-editable],
             [contenteditable="true"]:focus {
+                border-radius: 1px;
                 outline: 2px solid #3b82f6;
                 outline-offset: 2px;
             }
@@ -234,7 +238,6 @@ $pagevar = [
                 left: 55px;
                 color: #797CB1;
             }
-
         }
     </style>
 </head>

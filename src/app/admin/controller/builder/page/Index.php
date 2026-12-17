@@ -72,6 +72,8 @@ class Index
                 // 添加编辑器属性
                 $node->setAttribute('data-block-id', $block->id);
                 $node->setAttribute('data-block-type', $block->type);
+                $node->setAttribute('data-block-repo', $block->repo);
+                $node->setAttribute('data-block-path', $block->path);
 
                 // 还原 PHP 代码
                 $content = strtr($node->outerHTML, $php);
@@ -79,21 +81,20 @@ class Index
                 // 生成内容块配置
                 $config = '';
                 if ($block->setting !== '') {
-                    $conf = [
+                    $data = [
                         'type' => $block->type,
                         'repo' => $block->repo,
                         'path' => $block->path,
+                        'class' => $block->class,
                         'setting' => json_decode($block->setting, true, 512, JSON_THROW_ON_ERROR),
                     ];
 
                     $config = '<?php' . PHP_EOL;
-                    $config .= '$config = ' . var_export($conf, true) . ';?>' . PHP_EOL;
+                    $config .= '$block = ' . var_export($data, true) . ';?>' . PHP_EOL;
                 }
 
-                $content = $config . $content . PHP_EOL . PHP_EOL;
-
                 // 拼接页面源代码
-                $page_code .= $content . "\n\n";
+                $page_code .= $config . $content . PHP_EOL;
             }
         } catch (\Throwable $e) {
             Log::error($e->getMessage());

@@ -1,70 +1,42 @@
 <?php
-$config = array (
+$block = array (
   'type' => 'php',
-  'path' => 'work/001',
   'repo' => 'pagepan-com/blocks',
+  'path' => 'work/001',
+  'class' => 'py-10',
   'setting' => 
   array (
-    'component.category' => '023',
+    'component.category' => '001',
     'component.gridview' => '002',
-    'component.pagination' => '001',
+    'component.pagination' => '011',
     'dataset.id' => '',
-    'dataset.table' => 'dataset_work',
+    'dataset.table' => '',
     'dataset.perpage' => '6',
-    'dataset.limit' => false,
-    'component.class' => 'py-15',
-    'container.class' => 'container container-2xl',
   ),
 );?>
-<section class="py-4 lg:py-6" data-block="">
+<section class="<?= $block['class'] ?? '' ?>" data-block="">
     <?php
-        $dataset = dataset($config);
-        $paginate = $dataset->paginate();
-        
+    $setting = $block['setting'];
+    $dataset = dataset($block);
+    $paginate = $dataset->paginate();
     ?>
-    <div class="container-lg">
-        <div class="py-5">
-            <?php $this->component('category', $config, ['items' => $dataset->categorys()]) ?>
+    <div class="<?= $setting['container.class'] ?? 'container-lg' ?>">
+        <div class="<?= $setting['category.class'] ?? 'pb-5' ?>">
+            <?php $this->component('category', $block, ['items' => $dataset->categorys()]) ?>
         </div>
-
-        <?php $this->component('gridview', $config, ['items' => $paginate->items()]) ?>
-
-<div class="space-y-12">
-    <!-- 作品项目 -->
-    <article>
-        <!-- 作品图片 -->
-        <div class="grid grid-cols-2 gap-4">
-            <a href="#" class="block overflow-hidden">
-                <img src="/images/work-01.jpg" alt="作品图片" class="block aspect-[3/2] w-full object-cover">
-            </a>
-            <a href="#" class="block overflow-hidden">
-                <img src="/images/work-02.jpg" alt="作品图片" class="block aspect-[3/2] w-full object-cover">
-            </a>
+        <div class="<?= $setting['gridview.class'] ?? '' ?>">
+            <?php $this->component('gridview', $block, ['items' => $paginate->items()]) ?>
         </div>
-
-        <!-- 作品信息 -->
-        <div class="mt-4 grid grid-cols-2 gap-4">
-            <h3 class="text-xl font-semibold">
-                重复使用包装
-            </h3>
-
-            <div class="flex items-start justify-between gap-4">
-                <p class="text-sm leading-6 text-gray-600">
-                    轻巧的铝制外壳的设计是为了配合除臭剂的时尚美学，
-                    充分保护产品免受水和湿度。
-                </p>
-
-                <a href="#" class="flex shrink-0 items-center gap-2 text-sm">
-                    Bath
-                    <span class="size-2 rounded-full bg-black"></span>
-                </a>
-            </div>
+        <div class="<?= $setting['pagination.class'] ?? 'pt-10' ?>">
+            <?php $this->component('pagination', $block, ['paginator' => $dataset->paginator($paginate->total())]) ?>
         </div>
-    </article>
-
+    </div>
+</section>
+<div class="space-y-12" data-block="">
+    
     <!-- 第二个作品 -->
     <article>
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid md:grid-cols-2 gap-4">
             <a href="#" class="block overflow-hidden">
                 <img src="https://uikit.pagepan.com/8.3/assets/number/d2/24/0.jpg" alt="作品图片" class="block aspect-[3/2] w-full object-cover">
             </a>
@@ -73,7 +45,7 @@ $config = array (
             </a>
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-4">
+        <div class="mt-4 grid md:grid-cols-2 gap-4">
             <h3 class="text-xl font-semibold">
                 现代产品设计
             </h3>
@@ -91,59 +63,12 @@ $config = array (
         </div>
     </article>
 </div>
-
-
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-12">
-    <article class="min-w-0">
-        <a href="#" class="group block overflow-hidden rounded-lg">
-            <img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=900" alt="作品图片" class="block aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105">
-        </a>
-        <div class="pt-4">
-            <h3 class="text-lg font-semibold">自然生活空间</h3>
-            <p class="mt-2 text-sm leading-6 text-gray-500">以简约设计打造舒适、自然的生活体验。</p>
-        </div>
-    </article>
-
-    <article class="min-w-0">
-        <a href="#" class="group block overflow-hidden rounded-lg">
-            <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900" alt="作品图片" class="block aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105">
-        </a>
-        <div class="pt-4">
-            <h3 class="text-lg font-semibold">现代办公空间</h3>
-            <p class="mt-2 text-sm leading-6 text-gray-500">兼顾美观与实用性的现代办公环境设计。</p>
-        </div>
-    </article>
-
-    <article class="min-w-0">
-        <a href="#" class="group block overflow-hidden rounded-lg">
-            <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900" alt="作品图片" class="block aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105">
-        </a>
-        <div class="pt-4">
-            <h3 class="text-lg font-semibold">极简室内设计</h3>
-            <p class="mt-2 text-sm leading-6 text-gray-500">通过材质与光线营造安静而有层次的空间。</p>
-        </div>
-    </article>
-
-    <article class="min-w-0">
-        <a href="#" class="group block overflow-hidden rounded-lg">
-            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900" alt="作品图片" class="block aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105">
-        </a>
-        <div class="pt-4">
-            <h3 class="text-lg font-semibold">现代住宅设计</h3>
-            <p class="mt-2 text-sm leading-6 text-gray-500">融合自然元素与现代建筑语言的住宅作品。</p>
-        </div>
-    </article>
-</div>
-        <div class="py-5">
-            <?php $this->component('pagination', $config, ['paginator' => $dataset->paginator($paginate->total())]) ?>
-        </div>
-    </div>
-</section>
 <?php
-$config = array (
+$block = array (
   'type' => 'php',
-  'path' => '',
   'repo' => 'pagepan-com/blocks',
+  'path' => '',
+  'class' => '',
   'setting' => 
   array (
     'component.logo.image' => '/files/swallow.png',
@@ -155,7 +80,7 @@ $config = array (
 );?>
 <section class="py-4 lg:py-6" data-block="">
     <div class="container-lg">
-        <?php $setting = $config['setting']; ?>
+        <?php $setting = $block['setting']; ?>
         <div class="flex flex-col lg:flex-row items-center">
             <div class="mb-6 lg:mb-0">
                 <a href="<?= $setting['component.logo.url'] ?? '/' ?>">
@@ -165,49 +90,8 @@ $config = array (
             <div class="w-full">
                 <?php
                 $navs = db()->table($setting['dataset.table'])->where('dataset_id', $setting['dataset.id'])->where('state', 1)->whereNull('type')->get();
-                $this->component('navbar.item', $config, ['items' => $navs]);
+                $this->component('navbar.item', $block, ['items' => $navs]);
                 ?>
-            </div>
-        </div>
-    </div>
-</section>
-<section class="py-5 sm:py-10" data-block="">
-    <div class="container-lg">
-        <div class="grid grid-rows-2 grid-cols-8 gap-2 [&_img]:size-full [&_img]:object-cover">
-            <div class="col-start-1 col-end-3">
-                <a>
-                    <picture>
-                        <img src="/imgph/bg?w=1000&h=1000&size=0">
-                    </picture>
-                </a>
-            </div>
-            <div class="col-start-3 col-end-5">
-                <a>
-                    <picture>
-                        <img src="/imgph/bg?w=1000&h=1000&size=0">
-                    </picture>
-                </a>
-            </div>
-            <div class="col-start-1 col-end-3">
-                <a>
-                    <picture>
-                        <img src="/imgph/bg?w=1000&h=1000&size=0">
-                    </picture>
-                </a>
-            </div>
-            <div class="col-start-3 col-end-5">
-                <a>
-                    <picture>
-                        <img src="/imgph/bg?w=1000&h=1000&size=0">
-                    </picture>
-                </a>
-            </div>
-            <div class="row-start-1 row-end-3 col-start-5 col-end-9">
-                <a>
-                    <picture>
-                        <img src="/imgph/bg?w=1000&h=1000&size=0">
-                    </picture>
-                </a>
             </div>
         </div>
     </div>

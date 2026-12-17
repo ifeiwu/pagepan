@@ -98,15 +98,16 @@ class Publish
                 // 生成内容块配置
                 $config = '';
                 if ($block->setting !== '') {
-                    $conf = [
+                    $data = [
                         'type' => $block->type,
-                        'path' => $block->path,
                         'repo' => $block->repo,
+                        'path' => $block->path,
+                        'class' => $block->class,
                         'setting' => json_decode($block->setting, true, 512, JSON_THROW_ON_ERROR),
                     ];
 
                     $config = '<?php' . PHP_EOL;
-                    $config .= '$config = ' . var_export($conf, true) . ';?>' . PHP_EOL;
+                    $config .= '$block = ' . var_export($data, true) . ';?>' . PHP_EOL;
                 }
 
                 // 拼接页面源代码

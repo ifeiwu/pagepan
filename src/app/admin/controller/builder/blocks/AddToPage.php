@@ -24,8 +24,8 @@ class AddToPage
         }
 
         $repo_path = $db->table('git_repo')->where('id', $repo_id)->value('path');
-        $block_path = "$repo_path/{$block->category}/{$block->name}";
-        $full_path = storage_path("repository/$block_path");
+        $block_path = "{$block->category}/{$block->name}";
+        $full_path = storage_path("repository/$repo_path/$block_path");
 
         if (!is_file("$full_path/block.php")) {
             throw new DatastarAlertException('内容块文件不存在');

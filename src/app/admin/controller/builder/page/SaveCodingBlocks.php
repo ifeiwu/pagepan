@@ -78,13 +78,15 @@ class SaveCodingBlocks
         foreach ($nodes as $sort => $node) {
             $repo = $node->getAttribute('data-block-repo') ?? '';
             $path = $node->getAttribute('data-block-path') ?? '';
+            $class = $node->getAttribute('data-block-class') ?? '';
             $setting = $node->getAttribute('data-block-setting') ?? '';
 
             // 移除编辑器专用属性
-            $node->removeAttribute('data-block-repo');
-            $node->removeAttribute('data-block-path');
             $node->removeAttribute('data-block-id');
             $node->removeAttribute('data-block-type');
+            $node->removeAttribute('data-block-repo');
+            $node->removeAttribute('data-block-path');
+            $node->removeAttribute('data-block-class');
             $node->removeAttribute('data-block-setting');
 
             // 还原 PHP 代码
@@ -101,6 +103,7 @@ class SaveCodingBlocks
                 'type' => $type,
                 'repo' => $repo,
                 'path' => $path,
+                'class' => $class,
                 'setting' => $setting,
                 'content' => $content,
                 'updated' => $now,
