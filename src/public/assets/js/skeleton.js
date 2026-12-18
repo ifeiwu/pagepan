@@ -6,7 +6,7 @@ require(['jquery'], function ($) {
   $(tags).each(function () {
     let el = this;
     let $el = $(el);
-    const text = $.trim($el.text());
+    const text = $el.text().trim();
 
     if (!text || (!['P', 'BLOCKQUOTE'].includes(el.tagName) && $el.children(':not(br)').length)) {
       return;

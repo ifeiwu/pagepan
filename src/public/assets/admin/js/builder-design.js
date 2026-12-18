@@ -17131,7 +17131,7 @@ ${y2}
         const $blocks = $iframe.contents().find('body>[data-block-type=""]');
         const blocks = [];
         $blocks.each(function() {
-          let $block = $(this);
+          let $block = $(this).clone();
           let id2 = $block.data("blockId");
           $block.removeAttr("data-block-id");
           $block.removeAttr("data-block-path");
@@ -17142,16 +17142,13 @@ ${y2}
           });
         });
         $.post("/admin/builder/page/save-design-blocks", { "page_id": appvar.page.id, "blocks": blocks }, function(res) {
-          if (res.code === 0) {
-            $.post("/admin/builder/publish", { "page_id": appvar.page.id }, function(res2) {
-              if (res2.code === 0) {
-              } else {
-                sp.toast.error(res2.message, { position: "top-center" });
-              }
+          if (res.code !== 0) sp.toast.error(res.message, { position: "top-center" });
+          $.post("/admin/builder/publish", { "page_id": appvar.page.id }, function(res2) {
+            if (res2.code !== 0) sp.toast.error(res2.message, { position: "top-center" });
+            $.post("/admin/builder/publish/screenshot", { "page_path": res2.data.page_path }, function(res3) {
+              if (res3.code !== 0) sp.toast.error(res3.message, { position: "top-center" });
             });
-          } else {
-            sp.toast.error(res.message, { position: "top-center" });
-          }
+          });
           $publish.attr("disabled", false).html(publish_text);
         });
       });

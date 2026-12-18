@@ -3,7 +3,7 @@ $block = array (
   'type' => 'php',
   'repo' => 'pagepan-com/blocks',
   'path' => 'work/001',
-  'class' => 'py-10',
+  'class' => NULL,
   'setting' => 
   array (
     'component.category' => '001',
@@ -14,7 +14,7 @@ $block = array (
     'dataset.perpage' => '6',
   ),
 );?>
-<section class="<?= $block['class'] ?? '' ?>" data-block="">
+<section class="<?= $block['class'] ?? 'py-10' ?>" data-block="">
     <?php
     $setting = $block['setting'];
     $dataset = dataset($block);
@@ -32,8 +32,41 @@ $block = array (
         </div>
     </div>
 </section>
-<div class="space-y-12" data-block="">
-    
+<?php
+$block = array (
+  'type' => 'php',
+  'repo' => 'pagepan-com/blocks',
+  'path' => 'work/001',
+  'class' => NULL,
+  'setting' => 
+  array (
+    'component.category' => '001',
+    'component.gridview' => '002',
+    'component.pagination' => '011',
+    'dataset.id' => '',
+    'dataset.perpage' => '6',
+    'dataset.table' => '',
+  ),
+);?>
+<section class="<?= $block['class'] ?? 'py-10' ?>" data-block="">
+    <?php
+    $setting = $block['setting'];
+    $dataset = dataset($block);
+    $paginate = $dataset->paginate();
+    ?>
+    <div class="<?= $setting['container.class'] ?? 'container-lg' ?>">
+        <div class="<?= $setting['category.class'] ?? 'pb-5' ?>">
+            <?php $this->component('category', $block, ['items' => $dataset->categorys()]) ?>
+        </div>
+        <div class="<?= $setting['gridview.class'] ?? '' ?>">
+            <?php $this->component('gridview', $block, ['items' => $paginate->items()]) ?>
+        </div>
+        <div class="<?= $setting['pagination.class'] ?? 'pt-10' ?>">
+            <?php $this->component('pagination', $block, ['paginator' => $dataset->paginator($paginate->total())]) ?>
+        </div>
+    </div>
+</section>
+<div class="space-y-12" data-block-repo="" data-block="">
     <!-- 第二个作品 -->
     <article>
         <div class="grid md:grid-cols-2 gap-4">
@@ -68,7 +101,7 @@ $block = array (
   'type' => 'php',
   'repo' => 'pagepan-com/blocks',
   'path' => '',
-  'class' => '',
+  'class' => NULL,
   'setting' => 
   array (
     'component.logo.image' => '/files/swallow.png',
@@ -96,7 +129,7 @@ $block = array (
         </div>
     </div>
 </section>
-<section class="py-5 sm:py-10" data-block="">
+<section class="py-5 sm:py-10" data-block-repo="" data-block="">
     <div class="container-lg">
         <div class="grid grid-rows-2 grid-cols-8 gap-2 [&_img]:size-full [&_img]:object-cover">
             <div class="col-start-1 col-end-3">
@@ -137,7 +170,7 @@ $block = array (
         </div>
     </div>
 </section>
-<header class="pb-12" data-block="">
+<header class="pb-12" data-block-repo="" data-block="">
     <style>
         @scope {
             .sns > li {
@@ -189,7 +222,7 @@ $block = array (
         </div>
     </div>
 </header>
-<section data-block="">
+<section data-block-repo="" data-block="">
     <div class="container-lg py-3">
         <div class="grid grid-cols-2 rounded-lg bg-border shadow md:grid-cols-4">
             <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">

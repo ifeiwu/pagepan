@@ -14,7 +14,7 @@ $('#publish').on('click', function (e) {
 	const $blocks = $iframe.contents().find('body>[data-block-type=""]');
 	const blocks = [];
 	$blocks.each(function () {
-		let $block = $(this);
+		let $block = $(this).clone();
 		let id = $block.data('blockId');
 
 		$block.removeAttr('data-block-id');
@@ -28,16 +28,15 @@ $('#publish').on('click', function (e) {
 	});
 
 	$.post('/admin/builder/page/save-design-blocks', {'page_id': appvar.page.id, 'blocks': blocks}, function (res) {
-		if (res.code === 0) {
-			$.post('/admin/builder/publish', {'page_id': appvar.page.id}, function (res) {
-				if (res.code === 0) {
-				} else {
-					sp.toast.error(res.message, { position: 'top-center' });
-				}
-			});
-		} else {
-			sp.toast.error(res.message, { position: 'top-center' });
-		}
+		if (res.code !== 0) sp.toast.error(res.message, { position: 'top-center' });
+
+		$.post('/admin/builder/publish', {'page_id': appvar.page.id}, function (res) {
+			if (res.code !== 0) sp.toast.error(res.message, { position: 'top-center' });
+
+			$.post('/admin/builder/publish/screenshot', {'page_path': res.data.page_path}, function (res) {
+				if (res.code !== 0) sp.toast.error(res.message, { position: 'top-center' });
+			})
+		});
 
 		$publish.attr('disabled', false).html(publish_text);
 	});

@@ -16,7 +16,7 @@ class Publish
     {
         $db = db();
 
-        $page_id = $request->post('page_id');
+        $page_id = post('page_id', 'int');
         $page = $db->table('page')->where('id', '=', $page_id)->first();
         if (empty($page)) {
             return json_error('获取页面信息失败');
@@ -40,7 +40,6 @@ class Publish
         // 内容块写入文件
         $file = app_path("view/page/{$page_path}.phtml");
         if (FileSystem::rmkdir($file)) {
-//            $content = htmlspecialchars_decode($content, ENT_QUOTES);
             if (file_put_contents($file, $page_code) === false) {
                 return json_error('保存页面文件失败');
             }
@@ -48,12 +47,37 @@ class Publish
             return json_error("创建目录失败：$page_path");
         }
 
-        // 页面截图
-        $host = $request->header('x-forwarded-proto') . '://' . $request->host();
-        run_script('screenshot.php', $host, $page_path);
+        return json_success('ok', ['page_path' => $page_path]);
+    }
+
+    // 页面截图
+    public function screenshot(Request $request): Response
+    {
+        $page_path = post('page_path');
 
         $screenshot_file = storage_path("page/screenshot/{$page_path}.webp");
         $done_file = $screenshot_file . '.done';
+
+        // 删除之前的截图
+        @unlink($screenshot_file);
+        @unlink($done_file);
+
+        // 重新新截图
+        $host = $request->header('x-forwarded-proto') . '://' . $request->host();
+        run_script('screenshot.php', $host, $page_path);
+
+        // 等待截图完成，最多等待 30 秒
+        $start = microtime(true);
+        while (!is_file($done_file)) {
+            if (microtime(true) - $start > 30) return false;
+            Timer::sleep(1);
+        }
+
+        // 保存截图到内容块目录
+        $webp_content = file_get_contents($screenshot_file);
+        if ($webp_content === false) {
+            return json_error('截图超时');
+        }
 
         @unlink($done_file);
 
@@ -102,7 +126,7 @@ class Publish
                         'type' => $block->type,
                         'repo' => $block->repo,
                         'path' => $block->path,
-                        'class' => $block->class,
+                        'class' => $block->class ?: null,
                         'setting' => json_decode($block->setting, true, 512, JSON_THROW_ON_ERROR),
                     ];
 

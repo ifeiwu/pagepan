@@ -73,7 +73,7 @@ class SaveCodingBlocks
         $dom->loadHTML("<!DOCTYPE html><html><body>{$content}</body></html>", HTML5DOMDocument::ALLOW_DUPLICATE_IDS);
 
         $rows = [];
-        $nodes = $dom->querySelectorAll('body>*');
+        $nodes = $dom->querySelectorAll('body > *');
 
         foreach ($nodes as $sort => $node) {
             $repo = $node->getAttribute('data-block-repo') ?? '';
@@ -103,7 +103,7 @@ class SaveCodingBlocks
                 'type' => $type,
                 'repo' => $repo,
                 'path' => $path,
-                'class' => $class,
+                'class' => $class ?: null,
                 'setting' => $setting,
                 'content' => $content,
                 'updated' => $now,

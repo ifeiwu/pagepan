@@ -30,7 +30,10 @@ try {
 
     $browser = (new BrowserFactory())->createBrowser([
         'windowSize' => [1024, 768],
-//        'headless' => false,
+        'headless' => true,
+        'enableImages' => true,
+        'disableNotifications' => true,
+        'noProxyServer' => true,
     ]);
 
     $page = $browser->createPage();
@@ -41,19 +44,10 @@ try {
     ");
     $page->navigate($page_url)->waitForNavigation();
 
-    // 等待图片和字体加载
-    $page->evaluate('async () => {
-        await document.fonts.ready;
-        await Promise.all(
-            Array.from(document.images).map(img => {
-                if (img.complete) return Promise.resolve();
-                return new Promise(resolve => {
-                    img.addEventListener("load", resolve, {once: true});
-                    img.addEventListener("error", resolve, {once: true});
-                });
-            })
-        );
-    }')->waitForResponse();
+    // 等待加载生成骨架文件
+//    $page->addScriptTag([
+//        'url' => '/assets/js/skeleton.js'
+//    ])->waitForResponse();
 
     // 获取 body 第一个子元素的位置和尺寸
     $rect = $page->evaluate('(() => {

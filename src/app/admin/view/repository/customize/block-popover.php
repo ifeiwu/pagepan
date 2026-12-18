@@ -36,8 +36,6 @@
             $form.on('submit', function(e) {
                 e.preventDefault();
 
-//                $(this).find('[name="content"]').val($('#coder')[0].editor.getValue());
-
                 const submitter = e.originalEvent.submitter;
                 const data = $(this).serializeArray();
                 data.push(
@@ -47,16 +45,24 @@
 
                 $submits.prop('disabled', true);
 
-                $.post('/admin/repository/customize/save-block', data, function(res) {
-                    if (res.code !== 0) alert(res.message);
+				$.post('/admin/builder/publish', {'page_id': appvar.page.id}, function(res) {
+					if (res.code !== 0) alert(res.message);
 
-                    sessionStorage.setItem('form_customize_block_category', $category.val());
-                    sessionStorage.setItem('form_customize_block_name', $name.val());
-                    $submits.prop('disabled', false);
-                }).fail(function() {
-                    alert('请求失败，请稍后重试');
-                    $submits.prop('disabled', false);
-                });
+					$.post('/admin/repository/customize/save-block', data, function(res) {
+						if (res.code !== 0) alert(res.message);
+
+						$.post('/admin/repository/customize/screenshot', {
+							'page_path': res.data.page_path,
+							'save_path': res.data.save_path
+                        }, function (res) {
+							if (res.code !== 0) alert(res.message);
+						})
+
+						sessionStorage.setItem('form_customize_block_category', $category.val());
+						sessionStorage.setItem('form_customize_block_name', $name.val());
+						$submits.prop('disabled', false);
+					});
+				});
             });
         });
     </script>

@@ -9,10 +9,12 @@ $('#publish').on('click', function (e) {
     $publish.html('<svg class="icon-start animate-spin" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>发布 ');
 
     $.post('/admin/builder/publish', {'page_id': appvar.page.id}, function (res) {
-        if (res.code === 0) {
-        } else {
-            alert(res.message);
-        }
+        if (res.code !== 0) alert(res.message);
+
+        $.post('/admin/builder/publish/screenshot', {'page_path': res.data.page_path}, function (res) {
+            if (res.code !== 0) alert(res.message);
+        })
+
         $publish.attr('disabled', false).html(publish_text);
     });
 });
@@ -71,7 +73,7 @@ $save.on('click', savePageBlocks);
  * 保存页面内容块代码。
  */
 function savePageBlocks() {
-    if (isSaving || editor.getValue() === lastSavedValue) return;
+    // if (isSaving || editor.getValue() === lastSavedValue) return;
 
     const content = editor.getValue();
     isSaving = true;
