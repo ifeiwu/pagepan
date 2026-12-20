@@ -62,6 +62,8 @@ class Dataset
             ->where('state', 1)
             ->where('type', 2)
             ->where('pid', 0)
+            ->orderByDesc('sort')
+            ->orderByDesc('id')
             ->get()->toArray();
     }
 
@@ -70,7 +72,9 @@ class Dataset
         $builder = $this->db->table($this->dataset_table)
             ->where('dataset_id', $this->dataset_id)
             ->where('type', 1)
-            ->where('state', 1);
+            ->where('state', 1)
+            ->orderByDesc('sort')
+            ->orderByDesc('id');
 
         if (is_numeric($this->route_cid)) {
             $builder->where('pid', $this->route_cid);

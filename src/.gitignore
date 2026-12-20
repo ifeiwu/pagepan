@@ -6,7 +6,7 @@
 .env
 /tests/tmp
 /tests/.phpunit.result.cache
-/storage/repository/
 /public/data/file/
 /storage/page/
 /public/files/
+/storage/repository/pagepan-com/

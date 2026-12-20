@@ -1,0 +1,1 @@
+<?php return ['keywords' => '', 'description' => ''];

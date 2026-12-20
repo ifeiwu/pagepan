@@ -52,6 +52,7 @@
 						if (res.code !== 0) alert(res.message);
 
 						$.post('/admin/repository/customize/screenshot', {
+							'block_path': res.data.block_path,
 							'page_path': res.data.page_path,
 							'save_path': res.data.save_path
                         }, function (res) {

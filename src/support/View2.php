@@ -161,35 +161,36 @@ class View2
      * 根据组件分类和配置确定组件路径，并合并组件模板数据后输出。
      *
      * @param string $category 组件分类
-     * @param array $config 组件配置数据
+     * @param array $block 内容块配置
      * @param array ...$data 额外的组件模板数据
      * @return void
      */
-    public function component(string $category, array $config, array ...$data): void
+    public function component(string $category, array $block, array ...$data): void
     {
-        $setting = $config['setting'] ?? [];
+        $setting = $block['setting'] ?? [];
         $name = $setting['component.' . $category] ?? '';
-        $component = str_replace('.', '/', $category) . "/$name";
+        $path = str_replace('.', '/', $category) . "/$name";
 
         if ($name) {
-            echo $this->getComponent($config['repo'], $component, array_merge(['config' => $config], ...$data));
+            $component = ['path' => $path, 'category' => $category, 'name' => $name];
+            echo $this->getComponent($block['repo'], $path, array_merge(['component' => $component, 'block' => $block], ...$data));
         } else {
-            echo "Invalid content block component: $component";
+            echo "Invalid content block component: $path";
         }
     }
 
     /**
      * 获取组件渲染内容。
      *
-     * @param string $repository 仓库名称
-     * @param string $component 组件名称
+     * @param string $repo 仓库名称
+     * @param string $path 组件路径
      * @param array $data 组件模板数据
      * @return string 渲染后的 HTML 内容
      */
-    public function getComponent(string $repository, string $component, array $data = []): string
+    public function getComponent(string $repo, string $path, array $data = []): string
     {
         return $this->renderFile(
-            storage_path("repository/{$repository}/components/{$component}/code.php"),
+            storage_path("repository/{$repo}/components/{$path}/code.php"),
             $data
         );
     }

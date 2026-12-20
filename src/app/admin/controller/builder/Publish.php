@@ -64,7 +64,7 @@ class Publish
 
         // 重新新截图
         $host = $request->header('x-forwarded-proto') . '://' . $request->host();
-        run_script('screenshot.php', $host, $page_path);
+        run_script('screenshot-viewport.php', $host, $page_path);
 
         // 等待截图完成，最多等待 30 秒
         $start = microtime(true);

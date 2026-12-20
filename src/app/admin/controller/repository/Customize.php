@@ -2,7 +2,6 @@
 
 namespace app\admin\controller\repository;
 
-use support\FileSystem;
 use support\PhpConfigWriter;
 use support\Request;
 use support\Response;
@@ -10,7 +9,7 @@ use Workerman\Timer;
 
 class Customize
 {
-    public function openBlockPopover(Request $request): void
+    public function openBlockPopover(): void
     {
         $db = db();
 
@@ -26,13 +25,13 @@ class Customize
     }
 
     // 保存内容块
-    public function saveBlock(Request $request): Response
+    public function saveBlock(): Response
     {
         $repo_id = 1;
         $page_id = post('page_id', 'int');
         $category = post('category', 'text');
         $name = post('name', 'text');
-        
+
         if (!$category) return json_error('请输入分类');
         if (!$name) return json_error('请输入名称');
 
@@ -62,48 +61,28 @@ class Customize
             return json_error('添加内容块失败');
         }
 
-        // 本地发开使用
-        $this->buildDevBlock($save_path, $category, $name);
-
-        return json_success('ok', ['page_path' => $page->path, 'save_path' => $save_path]);
+        return json_success('ok', [
+            'block_path' => "$category/$name",
+            'page_path' => $page->path,
+            'save_path' => $save_path
+        ]);
     }
 
     // 生成截图
     public function screenshot(Request $request): Response|bool
     {
+        $block_path = post('block_path');
         $page_path = post('page_path');
-        $save_path = post('save_path');
 
-        // 删除之前的截图
-        $screenshot_file = storage_path("page/screenshot/{$page_path}.webp");
-        $done_file = $screenshot_file . '.done';
-
-        @unlink($screenshot_file);
-        @unlink($done_file);
-
-        // 重新新截图
+        // 内容块截图
         $host = $request->header('x-forwarded-proto') . '://' . $request->host();
-        run_script('screenshot.php', $host, $page_path);
+        run_script('screenshot-block.php', $host, $page_path);
 
-        // 等待截图完成，最多等待 30 秒
-        $start = microtime(true);
-        while (!is_file($done_file)) {
-            if (microtime(true) - $start > 30) return false;
-            Timer::sleep(1);
-        }
+        // 组件截图
+        run_script('screenshot-block-components.php', $host, $page_path);
 
-        // 保存截图到内容块目录
-        $webp_content = file_get_contents($screenshot_file);
-        if ($webp_content === false) {
-            return json_error('截图超时');
-        }
-
-        if (file_put_contents("$save_path/cover.webp", $webp_content) === false) {
-            return json_error('保存截图失败');
-        }
-
-//        @unlink($screenshot_file);
-        @unlink($done_file);
+        // 复制到本地发开git
+//        $this->buildDevBlock($save_path, $block_path);
 
         return json_success('ok');
     }
@@ -193,7 +172,7 @@ class Customize
     }
 
     // 开发内容块使用
-    private function buildDevBlock($save_path, $category, $name): void
+    private function buildDevBlock(string $save_path, string $block_path): void
     {
         Timer::sleep(1);
 
@@ -212,7 +191,7 @@ class Customize
 
         $http = new \Workerman\Http\Client();
         $response = $http->post('https://www.test/blocks/build.php', [
-            'path' => "$category/$name",
+            'path' => $block_path,
             'info_code' => $info_code,
             'block_code' => $block_code,
             'webp_code' => $webp_code,

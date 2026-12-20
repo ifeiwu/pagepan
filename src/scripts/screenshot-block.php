@@ -18,18 +18,12 @@ if (!$host || str_contains($page_path, '..')) {
 }
 
 $page_url = "$host/$page_path";
-$file_path = base_path("storage/page/screenshot/{$page_path}.webp");
-$save_path = dirname($file_path);
 
 $browser = null;
 
 try {
-    if (!FileSystem::rmkdir($save_path)) {
-        throw new \Exception("目录创建失败: {$save_path}");
-    }
-
     $browser = (new BrowserFactory())->createBrowser([
-        'windowSize' => [1024, 768],
+        'windowSize' => [1040, 768],
         'headless' => true,
         'enableImages' => true,
         'disableNotifications' => true,
@@ -49,14 +43,32 @@ try {
 //        'url' => '/assets/js/skeleton.js'
 //    ])->waitForResponse();
 
+    // 隐藏滚动条
+    $page->evaluate('
+        const style = document.createElement("style");
+        style.textContent = `
+            html {
+                scrollbar-width: none !important;
+            }
+            html::-webkit-scrollbar,
+            body::-webkit-scrollbar {
+                display: none !important;
+                width: 0 !important;
+                height: 0 !important;
+            }
+        `;
+        document.head.appendChild(style);
+    ');
+
     // 获取 body 第一个子元素的位置和尺寸
     $rect = $page->evaluate('(() => {
         const el = document.querySelector("body > *");
-        if (!el) return null;
         const r = el.getBoundingClientRect();
+
         return {
-            x: r.x + window.scrollX,
-            y: r.y + window.scrollY,
+            path: el.dataset.blockPath,
+            x: r.x,
+            y: r.y,
             width: r.width,
             height: r.height
         };
@@ -64,6 +76,13 @@ try {
 
     if (!$rect || $rect['width'] <= 0 || $rect['height'] <= 0) {
         throw new \Exception('未找到可截图的元素');
+    }
+
+    $file_path = base_path("storage/repository/customize/blocks/{$rect['path']}/cover.webp");
+
+    $save_path = dirname($file_path);
+    if (!FileSystem::rmkdir($save_path)) {
+        throw new \Exception("目录创建失败: {$save_path}");
     }
 
     $page->screenshot([
