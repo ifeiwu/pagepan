@@ -1,4 +1,4 @@
-<nav class="flex items-center justify-between gap-3 text-sm" aria-label="分页">
+<nav data-component="<?= $component['path'] ?>" class="flex items-center justify-between gap-3 text-sm" aria-label="分页">
     <div class="text-muted-foreground">
         共 <span class="font-medium text-foreground"><?= $paginator->getTotalItems() ?></span> 条记录
     </div>

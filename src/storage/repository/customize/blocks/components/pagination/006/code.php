@@ -1,4 +1,4 @@
-<nav class="flex items-center justify-between gap-4" aria-label="分页">
+<nav data-component="<?= $component['path'] ?>" class="flex items-center justify-between gap-4" aria-label="分页">
     <div>
         <p class="text-xs text-muted-foreground">当前页码</p>
         <p class="text-2xl font-semibold tabular-nums">

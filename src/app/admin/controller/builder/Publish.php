@@ -55,32 +55,10 @@ class Publish
     {
         $page_path = post('page_path');
 
-        $screenshot_file = storage_path("page/screenshot/{$page_path}.webp");
-        $done_file = $screenshot_file . '.done';
-
-        // 删除之前的截图
-        @unlink($screenshot_file);
-        @unlink($done_file);
-
         // 重新新截图
         $host = $request->header('x-forwarded-proto') . '://' . $request->host();
-        run_script('screenshot-viewport.php', $host, $page_path);
-
-        // 等待截图完成，最多等待 30 秒
-        $start = microtime(true);
-        while (!is_file($done_file)) {
-            if (microtime(true) - $start > 30) return false;
-            Timer::sleep(1);
-        }
-
-        // 保存截图到内容块目录
-        $webp_content = file_get_contents($screenshot_file);
-        if ($webp_content === false) {
-            return json_error('截图超时');
-        }
-
-        @unlink($done_file);
-
+        run_script('screenshot-page-viewport.php', $host, $page_path);
+        
         return json_success('ok');
     }
 
@@ -113,7 +91,7 @@ class Publish
 
                 // 添加编辑器属性
                 if ($block->id) {
-                    $node->setAttribute('data-block', '');
+                    $node->setAttribute('data-block', $block->path);
                 }
 
                 // 还原 PHP 代码

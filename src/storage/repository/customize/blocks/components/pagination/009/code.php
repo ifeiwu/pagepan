@@ -1,4 +1,4 @@
-<nav class="flex items-center justify-center gap-4" aria-label="分页">
+<nav data-component="<?= $component['path'] ?>" class="flex items-center justify-center gap-4" aria-label="分页">
     <span class="text-4xl font-light tabular-nums tracking-tight"><?= sprintf('%02d', $paginator->getCurrentPage()) ?></span>
     <span class="h-9 w-px bg-border"></span>
     <div class="flex flex-col gap-1">

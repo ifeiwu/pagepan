@@ -26,9 +26,9 @@ class Dataset
 
     protected string $route_tag;
 
-    public function __construct($config)
+    public function __construct($block)
     {
-        $this->setting = $config['setting'];
+        $this->setting = $block['setting'];
 
         $this->dataset_table = $this->setting['dataset.table'] ?? null;
         $this->dataset_id = intval($this->setting['dataset.id'] ?? 0);
@@ -39,11 +39,11 @@ class Dataset
             $factory = new \Illuminate\Database\Connectors\ConnectionFactory(new \Illuminate\Container\Container());
             $this->db = $factory->make([
                 'driver' => 'sqlite',
-                'database' => storage_path("repository/{$config['repo']}/demo.db"),
+                'database' => storage_path("repository/{$block['repo']}/demo.db"),
                 'prefix' => ''
             ]);
 
-            $block_info = include storage_path("repository/{$config['repo']}/{$config['path']}/info.php");
+            $block_info = include storage_path("repository/{$block['repo']}/{$block['path']}/info.php");
 
             $this->dataset_table = $block_info['demodb']['dataset.table'];
             $this->dataset_id = $block_info['demodb']['dataset.id'];

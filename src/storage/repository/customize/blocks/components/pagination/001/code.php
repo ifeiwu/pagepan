@@ -1,4 +1,4 @@
-<nav class="flex flex-wrap items-center justify-between gap-3 text-sm">
+<nav data-component="<?= $component['path'] ?>" class="flex flex-wrap items-center justify-between gap-3 text-sm">
     <div class="text-muted-foreground">
         共 <span class="font-medium text-foreground"><?= $paginator->getTotalItems() ?></span> 条记录
     </div>

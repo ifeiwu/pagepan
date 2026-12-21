@@ -38,32 +38,36 @@
 
                 const submitter = e.originalEvent.submitter;
                 const data = $(this).serializeArray();
-                data.push(
-                    {name: submitter.name, value: submitter.value},
-                    {name: 'page_id', value: appvar.page.id}
-                );
+                data.push({
+                    name: submitter.name,
+                    value: submitter.value
+                }, {
+                    name: 'page_id',
+                    value: appvar.page.id
+                });
 
                 $submits.prop('disabled', true);
 
-				$.post('/admin/builder/publish', {'page_id': appvar.page.id}, function(res) {
-					if (res.code !== 0) alert(res.message);
+                $.post('/admin/builder/publish', {
+                    'page_id': appvar.page.id
+                }, function(res) {
+                    if (res.code !== 0) alert(res.message);
 
-					$.post('/admin/repository/customize/save-block', data, function(res) {
-						if (res.code !== 0) alert(res.message);
+                    $.post('/admin/repository/customize/save-block', data, function(res) {
+                        if (res.code !== 0) alert(res.message);
 
-						$.post('/admin/repository/customize/screenshot', {
-							'block_path': res.data.block_path,
-							'page_path': res.data.page_path,
-							'save_path': res.data.save_path
-                        }, function (res) {
-							if (res.code !== 0) alert(res.message);
-						})
+                        $.post('/admin/repository/customize/screenshot', {
+                            'page_path': res.data.page_path
+                        }, function(res) {
+                            if (res.code !== 0) alert(res.message);
+                        })
 
-						sessionStorage.setItem('form_customize_block_category', $category.val());
-						sessionStorage.setItem('form_customize_block_name', $name.val());
-						$submits.prop('disabled', false);
-					});
-				});
+                        sessionStorage.setItem('form_customize_block_category', $category.val());
+                        sessionStorage.setItem('form_customize_block_name', $name.val());
+
+                        $submits.prop('disabled', false);
+                    });
+                });
             });
         });
     </script>

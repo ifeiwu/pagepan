@@ -60,13 +60,13 @@ try {
         document.head.appendChild(style);
     ');
 
-    // 获取 body 第一个子元素的位置和尺寸
+    // 获取 body 第一个子元素内容块的位置和尺寸
     $rect = $page->evaluate('(() => {
-        const el = document.querySelector("body > *");
+        const el = document.querySelector("body > [data-block]");
         const r = el.getBoundingClientRect();
 
         return {
-            path: el.dataset.blockPath,
+            path: el.dataset.block,
             x: r.x,
             y: r.y,
             width: r.width,
@@ -97,8 +97,7 @@ try {
         'quality' => 90,
         'optimizeForSpeed' => false,
     ])->saveToFile($file_path);
-
-    file_put_contents($file_path . '.done', '1');
+    
 } catch (\Throwable $e) {
     Log::error('截图任务执行失败', [
         'message' => $e->getMessage(),

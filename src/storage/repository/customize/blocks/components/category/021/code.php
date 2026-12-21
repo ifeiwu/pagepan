@@ -1,3 +1,3 @@
-<ul class="flex gap-6 [&>li>a]:flex [&>li>a]:items-center [&>li>a]:gap-1.5 [&>li>a]:py-2 [&>li>a]:text-sm [&>li[active]>a]:font-semibold [&>li>a]:text-gray-600 [&>li[active]>a]:text-primary [&>li[active]>a]:before:size-1.5 [&>li[active]>a]:before:rounded-full [&>li[active]>a]:before:bg-primary [&>li[active]>a]:before:content-['']">
+<ul data-component="<?= $component['path'] ?>" class="flex gap-6 [&>li>a]:flex [&>li>a]:items-center [&>li>a]:gap-1.5 [&>li>a]:py-2 [&>li>a]:text-sm [&>li[active]>a]:font-semibold [&>li>a]:text-gray-600 [&>li[active]>a]:text-primary [&>li[active]>a]:before:size-1.5 [&>li[active]>a]:before:rounded-full [&>li[active]>a]:before:bg-primary [&>li[active]>a]:before:content-['']">
     <?php include dirname(__DIR__) . '/li-tpl.php' ?>
 </ul>

@@ -61,17 +61,12 @@ class Customize
             return json_error('添加内容块失败');
         }
 
-        return json_success('ok', [
-            'block_path' => "$category/$name",
-            'page_path' => $page->path,
-            'save_path' => $save_path
-        ]);
+        return json_success('ok', ['page_path' => $page->path]);
     }
 
     // 生成截图
     public function screenshot(Request $request): Response|bool
     {
-        $block_path = post('block_path');
         $page_path = post('page_path');
 
         // 内容块截图
