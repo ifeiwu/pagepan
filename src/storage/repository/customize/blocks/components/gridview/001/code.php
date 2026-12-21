@@ -2,12 +2,12 @@
     <?php
     foreach ($items as $item):
         $item->path = "/files/dataset/{$item->dataset_id}/{$item->id}";
-        $item = new \support\Item($item);
-        $title = $item->getTitle();
-        $subtitle = $item->getSubtitle();
-        $image = $item->getImage();
-        $image2 = $item->getImage('image2');
-        $link = $item->getLink();
+        $di = dataset_item($item, $block);
+        $title = $di->getTitle();
+        $subtitle = $di->getSubtitle();
+        $image = $di->getImage();
+        $image2 = $di->getImage('image2');
+        $link = $di->getLink();
         ?>
         <li>
             <a href="<?= $link['url'] ?>" target="<?= $link['target'] ?>" class="block relative text-center">

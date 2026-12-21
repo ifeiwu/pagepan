@@ -3,12 +3,12 @@
     foreach ($items as $item):
         $pid = $item->pid;
         $item->path = "/files/dataset/{$item->dataset_id}/{$item->id}";
-        $item = new \support\Item($item);
-        $title = $item->getTitle();
-        $subtitle = $item->getSubtitle();
-        $image = $item->getImage();
-        $image2 = $item->getImage('image2');
-        $link = $item->getLink();
+        $di = dataset_item($item, $block);
+        $title = $di->getTitle();
+        $subtitle = $di->getSubtitle();
+        $image = $di->getImage();
+        $image2 = $di->getImage('image2');
+        $link = $di->getLink();
         $category = current(array_filter($categorys, fn($category) => $category->id == $pid));
         ?>
         <article>
@@ -27,7 +27,7 @@
                 <div class="flex items-start justify-between gap-4">
                     <p class="text-sm leading-6 text-gray-600"><?= $subtitle ?></p>
 
-                    <a href="#" class="flex shrink-0 items-center gap-2 text-sm">
+                    <a href="<?= "/" . context('route.path') . "/category/{$category->id}" ?>" class="flex shrink-0 items-center gap-2 text-sm">
                         <?= $category->title ?>
                         <span class="size-2 rounded-full bg-black"></span>
                     </a>

@@ -9,15 +9,5 @@
         [&_a:hover:not(.active)]:text-primary
         [&_a.active]:bg-primary
         [&_a.active]:text-primary-foreground">
-    <?php
-    foreach ($items as $item):
-        $item = new \support\Item($item);
-        $url = $item->get('link_url');
-        ?>
-        <li>
-            <a href="<?= $url ?>" target="<?= $item->get('link_target') ?>" class="<?= $this->active($url); ?>">
-                <?= $item->getTitle() ?>
-            </a>
-        </li>
-    <?php endforeach; ?>
+    <?php include dirname(__DIR__) . '/li-tpl.php' ?>
 </ul>

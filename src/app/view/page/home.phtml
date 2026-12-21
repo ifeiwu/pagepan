@@ -2,30 +2,31 @@
 $block = array (
   'type' => 'php',
   'repo' => 'customize/blocks',
-  'path' => 'work/002',
+  'path' => 'work/003',
   'class' => NULL,
   'setting' => 
   array (
     'component.category' => '001',
-    'component.gridview' => '002',
+    'component.gridview' => '003',
     'component.pagination' => '011',
     'dataset.id' => '',
     'dataset.table' => '',
     'dataset.perpage' => '6',
   ),
 );?>
-<section class="<?= $block['class'] ?? 'py-10' ?>" data-block="work/002">
+<section class="<?= $block['class'] ?? 'py-10' ?>" data-block="work/003">
     <?php
     $setting = $block['setting'];
     $dataset = dataset($block);
+    $categorys = $dataset->categorys();
     $paginate = $dataset->paginate();
     ?>
     <div class="<?= $setting['container.class'] ?? 'container-lg' ?>">
         <div class="<?= $setting['category.class'] ?? 'pb-5' ?>">
-            <?php $this->component('category', $block, ['items' => $dataset->categorys()]) ?>
+            <?php $this->component('category', $block, ['items' => $categorys]) ?>
         </div>
         <div class="<?= $setting['gridview.class'] ?? '' ?>">
-            <?php $this->component('gridview', $block, ['items' => $paginate->items()]) ?>
+            <?php $this->component('gridview', $block, ['items' => $paginate->items(), 'categorys' => $categorys]) ?>
         </div>
         <div class="<?= $setting['pagination.class'] ?? 'pt-10' ?>">
             <?php $this->component('pagination', $block, ['paginator' => $dataset->paginator($paginate->total())]) ?>
@@ -65,7 +66,7 @@ $block = array (
 <?php
 $block = array (
   'type' => 'php',
-  'repo' => 'pagepan-com/blocks',
+  'repo' => 'customize/blocks',
   'path' => '',
   'class' => NULL,
   'setting' => 

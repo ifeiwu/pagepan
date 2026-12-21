@@ -7,10 +7,10 @@ if ($alltext != '-' && $items) {
 
 foreach ($items as $item):
     $id = $item->id;
-    $item = new \support\Item($item);
+    $di = dataset_item($item, $block);
 
     if ($id) {
-        $url = $item->getCategoryUrl();
+        $url = $di->getCategoryUrl();
         $active = $id == $route_cid ? 'active' : '';
     } else {
         $route_path = context('route.path');
@@ -22,6 +22,6 @@ foreach ($items as $item):
     }
     ?>
     <li <?= $active ?>>
-        <a href="<?= $url ?>"><?= $item->getTitle() ?></a>
+        <a href="<?= $url ?>"><?= $di->getTitle() ?></a>
     </li>
 <?php endforeach; ?>

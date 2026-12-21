@@ -2,11 +2,11 @@
     <?php
     foreach ($items as $item):
         $item->path = "/files/dataset/{$item->dataset_id}/{$item->id}";
-        $item = new \support\Item($item);
-        $title = $item->getTitle();
-        $subtitle = $item->getSubtitle();
-        $image = $item->getImage();
-        $link = $item->getLink();
+        $di = dataset_item($item, $block);
+        $title = $di->getTitle();
+        $subtitle = $di->getSubtitle();
+        $image = $di->getImage();
+        $link = $di->getLink();
         ?>
         <article class="min-w-0">
             <a href="<?= $link['url'] ?>" target="<?= $link['target'] ?>" class="group block overflow-hidden rounded-lg">

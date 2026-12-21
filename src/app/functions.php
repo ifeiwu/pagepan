@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Connection;
 use support\Dataset;
+use support\DatasetItem;
 use support\Datastar;
 use support\View2;
 
@@ -41,14 +42,19 @@ function view2(): View2
     return new View2();
 }
 
-function db($conn_name = 'default'): Connection
+function db(string $conn_name = 'default'): Connection
 {
     return \support\Db::connection($conn_name);
 }
 
-function dataset($setting): Dataset
+function dataset(array $block = []): Dataset
 {
-    return new Dataset($setting);
+    return new Dataset($block);
+}
+
+function dataset_item(array|object $item, array $block = []): DatasetItem
+{
+    return new DatasetItem($item, $block);
 }
 
 function datastar(array $headers = []): Datastar
@@ -90,10 +96,10 @@ function run_script(string $filename, ...$args): array
 }
 
 // 购物车
-function cart()
+/* function cart()
 {
     return Cart::new(['cartMaxItem' => 0, 'itemMaxQuantity' => 99, 'useCookie' => false]);
-}
+} */
 
 // 价格格式化
 function price_format($number): string
