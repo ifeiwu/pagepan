@@ -1,4 +1,4 @@
-<div  data-component="<?= $component['path'] ?>" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-12">
+<div data-component="<?= $component['path'] ?>" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-12">
     <?php
     foreach ($items as $item):
         $item->path = "/files/dataset/{$item->dataset_id}/{$item->id}";

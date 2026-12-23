@@ -1,0 +1,10 @@
+<?php
+return [
+    'demodb' => [
+        'dataset.id' => 4,
+        'dataset.table' => 'dataset_work',
+    ],
+    'description' => '',
+    'keywords' => '',
+    'updated' => '2026-12-23 09:46:49',
+];

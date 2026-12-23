@@ -32,6 +32,7 @@ class Dataset
 
         $this->dataset_table = $this->setting['dataset.table'] ?? null;
         $this->dataset_id = intval($this->setting['dataset.id'] ?? 0);
+        $this->perpage = $this->setting['dataset.perpage'] ?? 10;
 
         if (!empty($this->dataset_table) && !empty($this->dataset_id)) {
             $this->db = db();
@@ -61,7 +62,19 @@ class Dataset
             ->where('dataset_id', $this->dataset_id)
             ->where('state', 1)
             ->where('type', 2)
-            ->where('pid', 0)
+            ->orderByDesc('sort')
+            ->orderByDesc('id')
+            ->get()->toArray();
+    }
+
+    public function items(int $offset = 0): array
+    {
+        return $this->db->table($this->dataset_table)
+            ->where('dataset_id', $this->dataset_id)
+            ->where('state', 1)
+            ->where('type', 1)
+            ->offset($offset)
+            ->limit($this->perpage)
             ->orderByDesc('sort')
             ->orderByDesc('id')
             ->get()->toArray();
@@ -83,8 +96,6 @@ class Dataset
         if ($this->route_tag) {
             $builder->whereIn('tags', [$this->route_tag]);
         }
-
-        $this->perpage = $this->setting['dataset.perpage'] ?? 10;
 
         return $builder->paginate($this->perpage, $columns, 'page', $this->route_page);
     }

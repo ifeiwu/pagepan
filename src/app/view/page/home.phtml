@@ -2,19 +2,81 @@
 $block = array (
   'type' => 'php',
   'repo' => 'customize/blocks',
-  'path' => 'work/003',
+  'path' => 'product/001',
   'class' => NULL,
   'setting' => 
   array (
-    'component.category' => '001',
-    'component.gridview' => '003',
-    'component.pagination' => '011',
+    'component.category' => '006',
+    'component.gridview' => '007',
+    'component.pagination' => '006',
     'dataset.id' => '',
     'dataset.table' => '',
-    'dataset.perpage' => '6',
+    'dataset.perpage' => '10',
   ),
 );?>
-<section class="<?= $block['class'] ?? 'py-10' ?>" data-block="work/003">
+<section class="<?= $block['class'] ?? 'py-10' ?>" data-block="product/001">
+    <?php
+    $setting = $block['setting'];
+    $dataset = dataset($block);
+    $categorys = $dataset->categorys();
+    $items = $paginate->items();
+    $paginate = $dataset->paginate();
+    ?>
+    <div class="<?= $setting['container.class'] ?? 'container-sm' ?>">
+        <div class="<?= $setting['category.class'] ?? 'pb-5' ?>">
+            <?php $this->component('category', $block, ['items' => $categorys]) ?>
+        </div>
+        <div class="<?= $setting['gridview.class'] ?? '' ?>">
+            <div class="grid grid-cols-2 gap-2">
+                <?php
+                foreach ($items as $item):
+                    $item->path = "/files/dataset/{$item->dataset_id}/{$item->id}";
+                    $di = dataset_item($item, $block);
+                    $title = $di->getTitle();
+                    $subtitle = $di->getSubtitle();
+                    $image = $di->getImage();
+                    $image2 = $di->getImage('image2');
+                    $link = $di->getLink();
+                ?>
+                <article class="min-w-0 overflow-hidden rounded-xl border border-(--border) bg-(--card)">
+                    <a href="<?= $link['url'] ?>" target="<?= $link['target'] ?>" class="block">
+                        <div class="aspect-square">
+                            <img src="<?= $image ?>" alt="<?= $title ?>" class="size-full object-cover" loading="lazy">
+                        </div>
+                    </a>
+                    <div class="p-3 pt-2">
+                        <h3 class="truncate text-sm"><?= $title ?></h3>
+                        <div class="mt-2 flex items-center justify-between gap-2">
+                            <div class="font-semibold"><span class="mr-0.5 text-xs font-normal text-red-600">¥</span>0.01</div>
+                            <span class="shrink-0 rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white">面议</span>
+                        </div>
+                    </div>
+                </article>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <div class="<?= $setting['pagination.class'] ?? 'pt-10' ?>">
+            <?php $this->component('pagination', $block, ['paginator' => $dataset->paginator($paginate->total())]) ?>
+        </div>
+    </div>
+</section>
+<?php
+$block = array (
+  'type' => 'php',
+  'repo' => 'customize/blocks',
+  'path' => 'work/007',
+  'class' => NULL,
+  'setting' => 
+  array (
+    'component.category' => '006',
+    'component.gridview' => '007',
+    'component.pagination' => '006',
+    'dataset.id' => '',
+    'dataset.table' => '',
+    'dataset.perpage' => '10',
+  ),
+);?>
+<section class="<?= $block['class'] ?? 'py-10' ?>" data-block="work/007">
     <?php
     $setting = $block['setting'];
     $dataset = dataset($block);
@@ -33,36 +95,6 @@ $block = array (
         </div>
     </div>
 </section>
-<div class="space-y-12" data-block="">
-    <!-- 第二个作品 -->
-    <article>
-        <div class="grid md:grid-cols-2 gap-4">
-            <a href="#" class="block overflow-hidden">
-                <img src="https://uikit.pagepan.com/8.3/assets/number/d2/24/0.jpg" alt="作品图片" class="block aspect-[3/2] w-full object-cover">
-            </a>
-            <a href="#" class="block overflow-hidden">
-                <img src="https://uikit.pagepan.com/8.3/assets/number/d2/24/0-1.jpg" alt="作品图片" class="block aspect-[3/2] w-full object-cover">
-            </a>
-        </div>
-
-        <div class="mt-4 grid md:grid-cols-2 gap-4">
-            <h3 class="text-xl font-semibold">
-                现代产品设计
-            </h3>
-
-            <div class="flex items-start justify-between gap-4">
-                <p class="text-sm leading-6 text-gray-600">
-                    简约而实用的产品设计，通过细节与材质体现品牌特色。
-                </p>
-
-                <a href="#" class="flex shrink-0 items-center gap-2 text-sm">
-                    Design
-                    <span class="size-2 rounded-full bg-black"></span>
-                </a>
-            </div>
-        </div>
-    </article>
-</div>
 <?php
 $block = array (
   'type' => 'php',
