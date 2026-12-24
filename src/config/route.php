@@ -21,14 +21,19 @@ Route::any('/imgph/bg', [app\controller\Imgph::class, 'bg']);
 Route::any('/imgph/block', [app\controller\Imgph::class, 'block']);
 
 // 内容块实现其它功能 post 请求
-Route::post('/page-block/{action:\w+}', function (Request $request, string $action) {
-    $params = $request->post();
-    $block_repo = post('block_repo', 'filepath');
-    $block_path = post('block_path', 'filepath');
+Route::post('/page-block/{action:\w+}/{id:\w+}', function (Request $request, string $action, string $id) {
+    $block = (array)db()->table('page_block')->where('id', $id)->first(['id', 'repo', 'path', 'setting']);
 
-    $callback = require storage_path("repository/$block_repo/$block_path/$action.php");
+    if ($block['setting']) {
+        $block['setting'] = json_decode2($block['setting']);
+    }
+    
+    $param = $request->all();
+    $param['block'] = $block;
 
-    return $callback($params);
+    $callback = require storage_path("repository/{$block['repo']}/{$block['path']}/$action.php");
+
+    return $callback($param);
 });
 
 // 自定义页面请求

@@ -8,31 +8,25 @@ use JasonGrimes\Paginator;
 
 class Dataset
 {
-    protected Connection $db;
+    public Connection $db;
 
-    protected array $setting = [];
+    public array $setting = [];
 
-    protected string $dataset_table;
+    public string $dataset_table;
 
-    protected int $dataset_id;
+    public int $dataset_id;
 
-    protected int $perpage;
+    public int $perpage;
 
-    protected int $route_page;
+    public array $route;
 
-    protected string $route_path;
-
-    protected mixed $route_cid;
-
-    protected string $route_tag;
-
-    public function __construct($block)
+    public function __construct(array $block)
     {
         $this->setting = $block['setting'];
 
         $this->dataset_table = $this->setting['dataset.table'] ?? null;
         $this->dataset_id = intval($this->setting['dataset.id'] ?? 0);
-        $this->perpage = $this->setting['dataset.perpage'] ?? 10;
+        $this->perpage = intval($this->setting['dataset.perpage']) ?? 10;
 
         if (!empty($this->dataset_table) && !empty($this->dataset_id)) {
             $this->db = db();
@@ -50,10 +44,7 @@ class Dataset
             $this->dataset_id = $block_info['demodb']['dataset.id'];
         }
 
-        $this->route_path = context('route.path');
-        $this->route_cid = context('route.cid');
-        $this->route_tag = context('route.tag');
-        $this->route_page = context('route.page');
+        $this->route = context('route') ?? [];
     }
 
     public function categorys(): array
@@ -67,13 +58,13 @@ class Dataset
             ->get()->toArray();
     }
 
-    public function items(int $offset = 0): array
+    public function items(int $page = 0): array
     {
         return $this->db->table($this->dataset_table)
             ->where('dataset_id', $this->dataset_id)
             ->where('state', 1)
             ->where('type', 1)
-            ->offset($offset)
+            ->offset($page * $this->perpage)
             ->limit($this->perpage)
             ->orderByDesc('sort')
             ->orderByDesc('id')
@@ -89,20 +80,22 @@ class Dataset
             ->orderByDesc('sort')
             ->orderByDesc('id');
 
-        if (is_numeric($this->route_cid)) {
-            $builder->where('pid', $this->route_cid);
+        $route_cid = $this->route['cid'] ?? '';
+        if (is_numeric($route_cid)) {
+            $builder->where('pid', $route_cid);
         }
 
-        if ($this->route_tag) {
-            $builder->whereIn('tags', [$this->route_tag]);
+        $route_tag = $this->route['tag'] ?? '';
+        if ($route_tag) {
+            $builder->whereIn('tags', [$route_tag]);
         }
 
-        return $builder->paginate($this->perpage, $columns, 'page', $this->route_page);
+        return $builder->paginate($this->perpage, $columns, 'page', $this->route['page']);
     }
 
     public function paginator($total): Paginator
     {
-        $paginator = new Paginator($total, $this->perpage, $this->route_page, "/$this->route_path/category/$this->route_cid/page/(:num)");
+        $paginator = new Paginator($total, $this->perpage, $this->route['page'], "/{$this->route['path']}/category/{$this->route['cid']}/page/(:num)");
         $paginator->setMaxPagesToShow(4);
 
         return $paginator;
