@@ -14,40 +14,54 @@
 
 use Webman\Route;
 use support\Request;
+use support\Response;
 
+// 图片占位符
 Route::any('/imgph/bg', [app\controller\Imgph::class, 'bg']);
 Route::any('/imgph/block', [app\controller\Imgph::class, 'block']);
 
+// 内容块实现其它功能 post 请求
+Route::post('/page-block/{action:\w+}', function (Request $request, string $action) {
+    $params = $request->post();
+    $block_repo = post('block_repo', 'filepath');
+    $block_path = post('block_path', 'filepath');
+
+    $callback = require storage_path("repository/$block_repo/$block_path/$action.php");
+
+    return $callback($params);
+});
+
+// 自定义页面请求
 $exclude = 'admin|api|assets|data';
 
 Route::group('/{path:(?!(?:' . $exclude . ')(?:/|$))(?!.*\.[^/]+$).*}', function () {
 
-    Route::any('/id/{id:\d+}', function (Request $request) {
+    Route::get('/id/{id:\d+}', function (Request $request) {
         return page_main($request);
     });
 
-    Route::any('/category/{cid:\d+}', function (Request $request) {
+    Route::get('/category/{cid:\d+}', function (Request $request) {
         return page_main($request);
     });
 
-    Route::any('/category/{cid:\w+}/page/{page:\d+}', function (Request $request) {
+    Route::get('/category/{cid:\w+}/page/{page:\d+}', function (Request $request) {
         return page_main($request);
     });
 
-    Route::any('/tag/{tag:\w+}', function (Request $request, $tag) {
+    Route::get('/tag/{tag:\w+}', function (Request $request) {
         return page_main($request);
     });
 
-    Route::any('/search/{search:\w+}', function (Request $request) {
+    Route::get('/search/{search:\w+}', function (Request $request) {
         return page_main($request);
     });
 
-    Route::any('', function (Request $request) {
+    Route::get('', function (Request $request) {
         return page_main($request);
     });
 });
 
-function page_main($request): \support\Response
+function page_main(Request $request): Response
 {
     $db = db();
     $route_path = $request->route->param('path', '');

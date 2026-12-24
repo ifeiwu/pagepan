@@ -43,6 +43,7 @@ $pagevar = [
     <script src="/assets/js/require.js"></script>
     <script src="/assets/js/config.js"></script>
     <script src="/assets/js/jquery.js"></script>
+    <script src="/assets/js/datastar.js" type="module"></script>
     <script src="/assets/js/tailwind.js"></script>
     <style type="text/tailwindcss">
         @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

@@ -82,6 +82,7 @@ class Index
                 $config = '';
                 if ($block->setting !== '') {
                     $data = [
+                        'id' => $block->id,
                         'type' => $block->type,
                         'repo' => $block->repo,
                         'path' => $block->path,

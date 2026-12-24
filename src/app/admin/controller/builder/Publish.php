@@ -89,9 +89,12 @@ class Publish
                     throw new \RuntimeException("内容块解析失败：{$block->id}");
                 }
 
-                // 添加编辑器属性
-                if ($block->id) {
-                    $node->setAttribute('data-block', $block->path);
+                // 默认添加的属性
+                $node->setAttribute('data-block-id', $block->id);
+
+                // Debug 模式添加的属性
+                if (config('app.debug')) {
+                    $node->setAttribute('data-block-path', $block->path);
                 }
 
                 // 还原 PHP 代码
@@ -101,6 +104,7 @@ class Publish
                 $config = '';
                 if ($block->setting !== '') {
                     $data = [
+                        'id' => $block->id,
                         'type' => $block->type,
                         'repo' => $block->repo,
                         'path' => $block->path,

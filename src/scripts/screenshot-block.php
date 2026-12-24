@@ -62,7 +62,7 @@ try {
 
     // 获取 body 第一个子元素内容块的位置和尺寸
     $rect = $page->evaluate('(() => {
-        const el = document.querySelector("body > [data-block]");
+        const el = document.querySelector("body > [data-block-path]");
         const r = el.getBoundingClientRect();
 
         return {
