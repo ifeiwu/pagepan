@@ -27,6 +27,7 @@
                     <select name="table" class="select" data-bind:table>
                         <option value="dataset_navbar">导航</option>
                         <option value="dataset_work">作品</option>
+                        <option value="dataset_product">产品</option>
                         <option value="dataset_blog">博客</option>
                     </select>
                 </div>

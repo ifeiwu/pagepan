@@ -30,6 +30,13 @@ return function (array $param) {
         $price = $di->get('price');
         $price_type = $di->getPriceType();
 
+        $badge = $item->price_type == 1 ?
+            '<span class="shrink-0 rounded-md p-1.25 leading-0 text-(--primary-foreground) bg-(--primary)">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+            </span>'
+            :
+            '<span class="shrink-0 rounded-full px-2 py-0.5 text-xs text-white ' . $price_type['bg'] . '">' . $price_type['text'] . '</span>';
+
         $html .= <<<HTML
             <article class="min-w-0 overflow-hidden rounded-xl border border-(--border) bg-(--card)">
                 <a href="{$link['url']}" target="{$link['target']}" class="block">
@@ -41,7 +48,7 @@ return function (array $param) {
                     <h3 class="truncate text-sm">{$title}</h3>
                     <div class="mt-2 flex items-center justify-between gap-2">
                         <div class="font-semibold"><span class="mr-0.5 text-xs font-normal text-red-600">¥</span>{$price}</div>
-                        <span class="shrink-0 rounded-full px-2 py-0.5 text-xs text-white {$price_type['bg']}">{$price_type['text']}</span>
+                        {$badge}
                     </div>
                 </div>
             </article>
