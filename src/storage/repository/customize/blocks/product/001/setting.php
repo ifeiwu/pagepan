@@ -4,6 +4,6 @@ return [
     'component.gridview' => '007',
     'component.pagination' => '006',
     'dataset.id' => '',
-    'dataset.perpage' => '10',
+    'dataset.perpage' => '4',
     'dataset.table' => '',
 ];

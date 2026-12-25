@@ -6,5 +6,5 @@ return [
     ],
     'description' => '',
     'keywords' => '',
-    'updated' => '2026-12-23 16:48:19',
+    'updated' => '2026-12-25 11:15:01',
 ];

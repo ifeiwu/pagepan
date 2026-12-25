@@ -31,6 +31,17 @@ class DatasetItem
     }
 
     /**
+     * 获取价格类型
+     * @return string[]
+     */
+    public function getPriceType(): array
+    {
+        $types = [1 => ['text' => '一口价', 'bg' => 'bg-amber-600'], 2 => ['text' => '优惠', 'bg' => 'bg-fuchsia-600'], 3 => ['text' => '免费', 'bg' => 'bg-rose-600'], 4 => ['text' => '面议', 'bg' => 'bg-blue-600'], 5 => ['text' => '预售', 'bg' => 'bg-indigo-600']];
+
+        return $types[$this->item['price_type']];
+    }
+
+    /**
      * 获取 summary 字段值，并自动实体转换html或\n转<br>换行
      * @return string
      */

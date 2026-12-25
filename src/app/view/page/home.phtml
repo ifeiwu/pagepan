@@ -1,6 +1,6 @@
 <?php
 $block = array (
-  'id' => '6b2cd5debe8d1',
+  'id' => '6b2de6bf0547b',
   'type' => 'php',
   'repo' => 'customize/blocks',
   'path' => 'product/001',
@@ -12,10 +12,10 @@ $block = array (
     'component.pagination' => '006',
     'dataset.id' => '',
     'dataset.table' => '',
-    'dataset.perpage' => '5',
+    'dataset.perpage' => '6',
   ),
 );?>
-<section class="<?= $block['class'] ?? 'py-10' ?>" data-block-id="6b2cd5debe8d1" data-block-path="product/001">
+<section class="<?= $block['class'] ?? 'py-10' ?>" data-block-id="6b2de6bf0547b" data-block-path="product/001">
     <?php
     $setting = $block['setting'];
     $dataset = dataset($block);
@@ -28,16 +28,32 @@ $block = array (
             <?php $this->component('category', $block, ['items' => $categorys]) ?>
         </div>
         <div class="<?= $setting['gridview.class'] ?? '' ?>">
-            <div class="items grid grid-cols-2 gap-2" data-ref:items></div>
 
-            <div data-signals="{loadmore:true}" data-indicator="fetching" data-on-intersect="$loadmore && !$fetching && @post(`/page-block/query/<?= $block['id'] ?>`)"></div>
+            <div class="items grid grid-cols-2 gap-2"></div>
+            
+            <div data-signals="{loadmore:true,nodata:false}" data-indicator="fetching" data-on-intersect="$loadmore && !$fetching && @post(`/page-block/query/<?= $block['id'] ?>`)"></div>
+
+            <div class="skeleton-items grid grid-cols-2 gap-2">
+                <?php for ($i = 0; $i < 6; $i++): ?>
+                    <article class="min-w-0 overflow-hidden rounded-xl border border-(--border) bg-(--card) animate-pulse">
+                        <div class="aspect-square bg-(--muted)"></div>
+                        <div class="p-3 pt-2">
+                            <div class="h-4 w-3/4 rounded bg-(--muted)"></div>
+                            <div class="mt-2 flex items-center justify-between gap-2">
+                                <div class="h-5 w-12 rounded bg-(--muted)"></div>
+                                <div class="h-5 w-12 rounded-full bg-(--muted)"></div>
+                            </div>
+                        </div>
+                    </article>
+                <?php endfor; ?>
+            </div>
 
             <div class="flex justify-center my-5 text-gray-500 text-sm">
-                <div data-show="$fetching && $items.children.length">
+                <div data-show="$fetching && !$nodata">
                     <span class="shimmer text-muted-foreground">加载中...</span>
                 </div>
-                <div data-show="!$fetching && !$items.children.length">没有找到相关信息</div>
-                <div data-show="!$fetching && !$loadmore && $items.children.length">已经到底了</div>
+                <div data-show="!$fetching && $nodata">没有找到相关信息</div>
+                <div data-show="!$fetching && !$loadmore && !$nodata">已经到底了</div>
             </div>
         </div>
         
@@ -45,7 +61,7 @@ $block = array (
 </section>
 <?php
 $block = array (
-  'id' => '6b2cd5debe920',
+  'id' => '6b2de6bf054d3',
   'type' => 'php',
   'repo' => 'customize/blocks',
   'path' => 'work/007',
@@ -60,7 +76,7 @@ $block = array (
     'dataset.perpage' => '10',
   ),
 );?>
-<section class="<?= $block['class'] ?? 'py-10' ?>" data-block-id="6b2cd5debe920" data-block-path="work/007">
+<section class="<?= $block['class'] ?? 'py-10' ?>" data-block-id="6b2de6bf054d3" data-block-path="work/007">
     <?php
     $setting = $block['setting'];
     $dataset = dataset($block);
@@ -81,7 +97,7 @@ $block = array (
 </section>
 <?php
 $block = array (
-  'id' => '6b2cd5debe974',
+  'id' => '6b2de6bf05525',
   'type' => 'php',
   'repo' => 'customize/blocks',
   'path' => '',
@@ -95,7 +111,7 @@ $block = array (
     'dataset.table' => 'dataset_navbar',
   ),
 );?>
-<section class="py-4 lg:py-6" data-block-id="6b2cd5debe974" data-block-path="">
+<section class="py-4 lg:py-6" data-block-id="6b2de6bf05525" data-block-path="">
     <div class="container-lg">
         <?php $setting = $block['setting']; ?>
         <div class="flex flex-col lg:flex-row items-center">
@@ -113,7 +129,7 @@ $block = array (
         </div>
     </div>
 </section>
-<section class="py-5 sm:py-10" data-block-id="6b2cd5debe9e5" data-block-path="">
+<section class="py-5 sm:py-10" data-block-id="6b2de6bf0559b" data-block-path="">
     <div class="container-lg">
         <div class="grid grid-rows-2 grid-cols-8 gap-2 [&_img]:size-full [&_img]:object-cover">
             <div class="col-start-1 col-end-3">
@@ -154,7 +170,7 @@ $block = array (
         </div>
     </div>
 </section>
-<header class="pb-12" data-block-id="6b2cd5debea58" data-block-path="">
+<header class="pb-12" data-block-id="6b2de6bf05613" data-block-path="">
     <style>
         @scope {
             .sns > li {
@@ -206,7 +222,7 @@ $block = array (
         </div>
     </div>
 </header>
-<section data-block-id="6b2cd5debeb1d" data-block-path="">
+<section data-block-id="6b2de6bf056b7" data-block-path="">
     <div class="container-lg py-3">
         <div class="grid grid-cols-2 rounded-lg bg-border shadow md:grid-cols-4">
             <div class="flex items-center justify-center rounded-lg border border-gray-300 bg-background p-8">

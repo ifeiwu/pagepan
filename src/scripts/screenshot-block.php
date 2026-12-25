@@ -7,6 +7,7 @@ require ROOT_PATH . '/support/bootstrap.php';
 
 use support\Log;
 use support\FileSystem;
+use HeadlessChromium\Page;
 use HeadlessChromium\BrowserFactory;
 use HeadlessChromium\Clip;
 
@@ -36,7 +37,7 @@ try {
             document.body.style.fontFamily = 'system-ui, -apple-system, Tahoma, Arial, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif';
         });
     ");
-    $page->navigate($page_url)->waitForNavigation();
+    $page->navigate($page_url)->waitForNavigation(Page::NETWORK_IDLE, 20000);
 
     // 等待加载生成骨架文件
 //    $page->addScriptTag([
@@ -62,11 +63,12 @@ try {
 
     // 获取 body 第一个子元素内容块的位置和尺寸
     $rect = $page->evaluate('(() => {
-        const el = document.querySelector("body > [data-block-path]");
-        const r = el.getBoundingClientRect();
+        const block = document.querySelector("body > [data-block-path]");
+        const container = block.querySelector("div");
+        const r = container.getBoundingClientRect();
 
         return {
-            path: el.dataset.block,
+            path: block.dataset.blockPath,
             x: r.x,
             y: r.y,
             width: r.width,
