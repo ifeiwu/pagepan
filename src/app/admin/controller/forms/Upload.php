@@ -17,9 +17,9 @@ class Upload
         $option = post('option', 'array', []);
         $option_name = $option['name'] ?? '';
         $image_name = $option_name ? "{$option_name}.{$upfile->getUploadExtension()}" : $upfile->getUploadName();
-        $image_path = $option['path'] ?? '/files';
+        $image_path = rtrim($option['path'] ?? '/files', '/');
 
-        $file = $upfile->move(public_path("{$image_path}/{$image_name}"));
+        $upfile->move(public_path("{$image_path}/{$image_name}"));
 
         return json_success('ok', [
             'url' => "$image_path/$image_name",

@@ -1,6 +1,6 @@
 <?php
 return [
-    'component.category' => '006',
+    'component.category' => '001',
     'component.gridview' => '007',
     'component.pagination' => '006',
     'dataset.id' => '',

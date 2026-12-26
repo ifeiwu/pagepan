@@ -16,21 +16,12 @@ $route = request()->path();
                     </a>
                     <div class="navbar-collapse" data-sp-toggle="#navbar-app-toggle">
                         <nav class="navbar-nav gap-1" aria-label="Main" style="--spacing:0.2rem;">
-                            <a href="/admin/dashboard" class="navbar-link <?=str_starts_with($route, '/admin/dashboard') ? 'active' : ''?>">
-                                工作台
-                            </a>
-                            <a href="/admin/pages" class="navbar-link <?=str_starts_with($route, '/admin/pages') ? 'active' : ''?>">
-                                页面
-                            </a>
-                            <a href="/admin/datasets" class="navbar-link <?=str_starts_with($route, '/admin/datasets') ? 'active' : ''?>">
-                                数据
-                            </a>
-                            <a href="/admin/files" class="navbar-link <?=str_starts_with($route, '/admin/files') ? 'active' : ''?>">
-                                文件
-                            </a>
-                            <a href="/admin/site" class="navbar-link <?=str_starts_with($route, '/admin/site') ? 'active' : ''?>">
-                                站点
-                            </a>
+                            <a href="/admin/dashboard" class="navbar-link <?=str_starts_with($route, '/admin/dashboard') ? 'active' : ''?>">工作台</a>
+                            <a href="/admin/pages" class="navbar-link <?=str_starts_with($route, '/admin/pages') ? 'active' : ''?>">页面</a>
+                            <a href="/admin/datasets" class="navbar-link <?=str_starts_with($route, '/admin/datasets') ? 'active' : ''?>">数据</a>
+                            <a href="/admin/files" class="navbar-link <?=str_starts_with($route, '/admin/files') ? 'active' : ''?>">文件</a>
+                            <a href="/admin/site" class="navbar-link <?=str_starts_with($route, '/admin/site') ? 'active' : ''?>">站点</a>
+                            <a href="/admin/kshop" class="navbar-link <?=str_starts_with($route, '/admin/kshop') ? 'active' : ''?>">酷店</a>
                             <button id="navbar-app-favorites" class="navbar-link">
                                 菜单
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-end"><path d="m6 9 6 6 6-6"/></svg>
