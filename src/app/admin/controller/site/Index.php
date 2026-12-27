@@ -64,27 +64,36 @@ class Index
     {
         $site = $request->post();
 
-        $site['manifest']['display'] = 'standalone';
-        $site['manifest']['oriention'] = 'landscape';
-        $site['manifest']['icons'] = [
+        $site['webapp']['display'] = 'standalone';
+        $site['webapp']['oriention'] = 'landscape';
+        $site['webapp']['icons'] = [
             [
-                'src' => 'icons/icon-192.png',
+                'src' => 'icon-192.png',
                 'sizes' => '192x192',
                 'type' => 'image/png'
             ],
             [
-                'src' => 'icons/icon-512.png',
+                'src' => 'icon-512.png',
                 'sizes' => '512x512',
                 'type' => 'image/png'
             ]
         ];
 
-        unset($site['manifest']['icon']);
+        $icon_file = public_path("{$site['webapp']['icon']}");
+        if (is_file($icon_file)) {
+            $image = new \Gumlet\ImageResize($icon_file);
+            $image->resizeToWidth(192, true);
+            $image->save(str_replace('icon.png', 'icon-192.png', $icon_file));
+            $image->resizeToWidth(512, true);
+            $image->save(str_replace('icon.png', 'icon-512.png', $icon_file));
+        }
+
+        unset($site['webapp']['icon']);
 
         // 写入文件
-        $content = json_encode($site['manifest'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if (file_put_contents(public_path('manifest/manifest.json'), $content) === false) {
-            throw new DatastarToastException('写入文件失败：manifest/manifest.json');
+        $content = json_encode($site['webapp'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if (file_put_contents(public_path('webapp/manifest.json'), $content) === false) {
+            throw new DatastarToastException('写入文件失败：webapp/manifest.json');
         }
 
         $this->save($request);

@@ -14,7 +14,7 @@
                         </button>
                         <div class="dropdown" data-sp-toggle="#datasets-action" data-sp-placement="right-start">
                             <button type="button" class="dropdown-item"
-                                    data-on:click="@get('/admin/datasets/edit')">新建</button>
+                                    data-on:click="@get('/admin/datasets/edit')">新建数据源</button>
                             <!--<button type="button" class="dropdown-item">导入</button>-->
                         </div>
                     </div>

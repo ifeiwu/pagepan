@@ -18,7 +18,7 @@
 
     <?php
     $theme = json_decode2($site['theme']);
-    $manifest = json_decode2($site['manifest']);
+    $webapp = json_decode2($site['webapp']);
     ?>
 
     <form id="form" class="max-w-md mb-10"
@@ -26,19 +26,19 @@
         <div class="field-group">
             <div class="field">
                 <label class="label">主屏图标</label>
-                <?php $this->insert('forms/fields/upload-image/field', ['name' => 'manifest[icon]', 'value' => $manifest['icon'] ?? '', 'option' => ['path' => '/manifest', 'name' => 'icon']]) ?>
+                <?php $this->insert('forms/fields/upload-image/field', ['name' => 'webapp[icon]', 'value' => $webapp['icon'] ?? '', 'option' => ['path' => '/webapp', 'name' => 'icon']]) ?>
             </div>
             <div class="field">
                 <label class="label">应用名称</label>
-                <input type="text" name="manifest[name]" value="<?= $manifest['name'] ?? '' ?>" class="input" placeholder="" required />
+                <input type="text" name="webapp[name]" value="<?= $webapp['name'] ?? '' ?>" class="input" placeholder="" required />
             </div>
             <div class="field">
                 <label class="label">应用简称</label>
-                <input type="text" name="manifest[short_name]" value="<?= $manifest['short_name'] ?? '' ?>" class="input" placeholder="" required />
+                <input type="text" name="webapp[short_name]" value="<?= $webapp['short_name'] ?? '' ?>" class="input" placeholder="" required />
             </div>
             <div class="field">
                 <label class="label">起始网址</label>
-                <input type="text" name="manifest[start_url]" value="<?= $manifest['start_url'] ?? '' ?>" class="input" placeholder="/" required />
+                <input type="text" name="webapp[start_url]" value="<?= $webapp['start_url'] ?? '' ?>" class="input" placeholder="/" required />
             </div>
         </div>
     </form>
